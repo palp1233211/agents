@@ -38,8 +38,22 @@ description: PHP 项目开发与维护 需求开发，功能优化、功能迁�
 | 4 | Yapi 文档同步（仅接口改动时） |
 | 5 | 复盘闭环 |
 | 6 | 测试验收信息整理 |
+| 7 | 知识库同步（条件触发） |
 
 每步完成后必须获得用户明确"通过"确认才能更新 STATE 并进入下一步。**各 Step 的必读文件见 `reference/checklist.md` 中的"Step 必读文件表"。**
+
+### Step 7 触发条件
+
+Step 6 通过后，根据本次需求改动内容判定是否需要同步知识库：
+
+| 改动类型 | 必须执行的 skill | 同步目标 |
+|---------|----------------|---------|
+| 涉及 API 接口（新增/修改/删除路由、参数、返回结构） | `api-analyzer` | FAQ 索引 + 飞书接口文档 |
+| 涉及处罚任务相关代码（处罚规则、处罚任务类、判罚逻辑） | `punish-knowledge-base` | 处罚业务知识库 |
+
+- 两类改动可同时存在，需依次执行两个 skill
+- 若两类均不涉及，Step 7 跳过，直接置 `completed`
+- 执行 api-analyzer / punish-knowledge-base 时，按各自 SKILL 的入口流程走，完成后回到 demand_development 更新 STATE
 
 ---
 

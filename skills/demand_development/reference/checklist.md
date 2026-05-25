@@ -14,6 +14,7 @@
 | `start_step_4` | 执行 Yapi 文档同步 |
 | `start_step_5` | 执行复盘闭环 |
 | `start_step_6` | 执行测试验收信息整理 |
+| `start_step_7` | 执行知识库同步（按改动类型调用 api-analyzer / punish-knowledge-base） |
 | `completed` | 需求已完成，不再响应开发相关请求 |
 
 ### 当用户要求跳步时
@@ -100,6 +101,7 @@
 | Step 4 | `reference/yapi.md` | Yapi/Swagger 规范 |
 | Step 5 | `reference/retrospect-template.md` | 复盘四要素 |
 | Step 6 | `reference/qa-template.md` | 测试验收信息模板 |
+| Step 7 | `reference/knowledge-sync.md` | 知识库同步触发条件与流程 |
 
 > ⚠️ 规则文件中若引用其他文件（链接/路径），**必须递归读取被引用文件**，不能仅看标题推断内容。
 
@@ -116,6 +118,7 @@
 | Step 4 | Swagger 格式正确、路径规范 | 用户回复"通过" |
 | Step 5 | 目标/结果/根因/模式四要素完整 | 用户回复"通过" |
 | Step 6 | 测试验收信息完整（10个章节）、`workspace/docs/{需求号}-测试验收信息.md` 文件已落盘 | 用户回复"通过" |
+| Step 7 | 按改动类型完成同步：API 改动 → api-analyzer 已执行且 FAQ 更新；处罚任务改动 → punish-knowledge-base 已执行且手册更新；均不涉及 → 显式说明并跳过 | 用户回复"通过" |
 
 ---
 
