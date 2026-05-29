@@ -97,7 +97,7 @@
 | Step 0 | `reference/requirement-template.md` | 需求拆解格式 |
 | Step 1 | `reference/design-template.md`<br>`reference/git.md` | 方案格式；Git 分支规范 |
 | Step 2（每个子步骤） | `reference/implementation-loop.md` | 三阶段循环（计划→实现→Review） |
-| Step 3 | `reference/test-template.md`<br>`reference/docker-containers.md` | 测试模板；容器环境 |
+| Step 3 | `reference/test-template.md`<br>`reference/docker-containers.md`<br>`../../php-testing/SKILL.md`<br>`../../php-testing/reference/pyramid.md`<br>`../../php-testing/reference/anti-fake-test.md`<br>（按测试类型再读 unit-test.md / integration-test.md / e2e-test.md） | Step 3 入口；容器环境；php-testing skill 路由 + 金字塔判定 + 反伪三件套 |
 | Step 4 | `reference/yapi.md` | Yapi/Swagger 规范 |
 | Step 5 | `reference/retrospect-template.md` | 复盘四要素 |
 | Step 6 | `reference/qa-template.md` | 测试验收信息模板 |
@@ -114,7 +114,7 @@
 | Step 0 | 功能点完整、规则明确、疑问列出 | 用户回复"通过" |
 | Step 1 | 方案可落地、影响面分析完整、自检清单通过 | 用户回复"通过" |
 | Step 2 | 每子步骤：计划→实现→证据→CodeReview 全部通过 | 用户回复"通过" |
-| Step 3 | 测试覆盖率 ≥80%、关键用例通过、`workspace/docs/{需求号}-测试用例.md` 文件已落盘 | 用户回复"通过" |
+| Step 3 | 测试覆盖率 ≥80%、关键用例通过、php-testing checklist 5 类自检全部勾选、`workspace/docs/{需求号}-测试报告.md` 文件已落盘 | 用户回复"通过" |
 | Step 4 | Swagger 格式正确、路径规范 | 用户回复"通过" |
 | Step 5 | 目标/结果/根因/模式四要素完整 | 用户回复"通过" |
 | Step 6 | 测试验收信息完整（10个章节）、`workspace/docs/{需求号}-测试验收信息.md` 文件已落盘 | 用户回复"通过" |
