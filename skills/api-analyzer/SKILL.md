@@ -1,6 +1,7 @@
 ---
 name: api-analyzer
 description: PHP/Phalcon 接口（fbi/bi-common/ard-*）逆向分析：根据路由/URL 定位代码，产出参数语义、SQL 链路、字段翻译完整文档，自动写入飞书知识库并更新 FAQ 索引。当用户给出 API 路由要求"分析接口/接口文档化/接口逻辑梳理/这个接口干了什么"时使用。
+version: 1.0.0
 ---
 
 ## 本 skill 的工作方式

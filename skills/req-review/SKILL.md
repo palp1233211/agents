@@ -1,6 +1,7 @@
 ---
 name: req-review
 description: 需求文档审查：分析产品需求文档，识别疑问点、风险点、待确认事项。
+version: 1.0.0
 ---
 
 ## 功能说明

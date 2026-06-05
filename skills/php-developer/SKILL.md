@@ -1,6 +1,7 @@
 ---
 name: php-developer
 description: PHP 项目开发与维护：包括代码开发、阅读、分析、优化、重构、问题排查。触发场景：提到 PHP、Phalcon、bi-common、fbi、ard-* 等项目，或涉及内存溢出、性能优化等 PHP 相关问题。
+version: 1.0.0
 ---
 
 # PHP Developer Skill

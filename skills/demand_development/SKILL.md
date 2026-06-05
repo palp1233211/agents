@@ -1,6 +1,7 @@
 ---
 name: demand_development
 description: PHP 项目开发与维护 需求开发，功能优化、功能迁移、阅读需求文档 等 相关问题。
+version: 1.0.0
 ---
 
 ## 本 skill 的工作方式

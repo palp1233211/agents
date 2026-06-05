@@ -1,6 +1,7 @@
 ---
 name: code review代码
 description: 该技能用于code review代码时候
+version: 1.0.0
 ---
 
 

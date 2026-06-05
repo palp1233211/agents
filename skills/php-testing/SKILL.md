@@ -1,6 +1,7 @@
 ---
 name: php-testing
 description: PHP/Phalcon 项目测试编写规范：业界标准测试金字塔（Unit / Integration / E2E）+ 反伪测试方法论 + Docker 容器内执行。当用户要求"写单元测试 / 集成测试 / E2E 测试 / 补测试 / 覆盖率分析 / 测试 PHPUnit / Phalcon 测试"时使用；demand_development Step 3 也调用本 skill。
+version: 1.0.0
 ---
 
 ## 本 skill 的作用

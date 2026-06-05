@@ -1,6 +1,7 @@
 ---
 name: git
 description: Git 分支操作规范。触发场景：(1) 用户要求创建分支、切分支、推分支；(2) 涉及 fbi / bi-common / ard-api / ard-etl / message / nl-data / report / hbi 任一项目的 git 操作；(3) 用户提到"测试分支""线上分支""trunk""common"等内部约定。
+version: 1.0.0
 ---
 
 # Git 操作规范

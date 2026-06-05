@@ -1,6 +1,7 @@
 ---
 name: webcommon
 description: webcommon 依赖移除——从项目中彻底剥离 webcommon，将所有依赖代码迁移到项目本地。只复制不改写，逻辑必须一致。
+version: 1.0.0
 ---
 
 ## 核心原则（最高优先级）
