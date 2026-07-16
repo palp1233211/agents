@@ -22,45 +22,43 @@ feature/YYYYMMDD/{type_or_owner}
 | `common`          | 线上分支     | `feature/20260430/common`       |
 | `{owner}_{需求号}` | 需求开发分支 | `feature/20260430/lwc_12345`    |
 
-## 创建流程（必须按顺序）
+## 创建流程：统一用脚本执行
+
+不再手写内联 git 命令，**统一调用 `scripts/create_branch.sh`**：
 
 ```bash
-R=~/sites/{project}   # 项目本地路径
+scripts/create_branch.sh <repo_dir> <branch_name>
 
-# 0. 记录原分支（用于最后切回）
-ORIG=$(git -C "$R" rev-parse --abbrev-ref HEAD)
-
-# 1. 切到 master 并拉取最新
-git -C "$R" checkout master
-git -C "$R" pull --ff-only origin master
-
-# 2. 检查工作区（区分两类脏文件）
-#    ?? 未跟踪文件 → 不影响 checkout，无需处理，直接继续
-#    M/A/D/R/C tracked 改动 → 必须暂停，与用户确认 stash 还是 commit
-git -C "$R" status --porcelain | grep -E '^\s*[MARDC]' && echo "有 tracked 改动，停止！" || true
-
-# 3. 从 master 创建新分支
-git -C "$R" checkout -b feature/YYYYMMDD/xxx
-
-# 4. 推送并设置上游
-git -C "$R" push -u origin feature/YYYYMMDD/xxx
-
-# 5. 切回原分支
-git -C "$R" checkout "$ORIG"
+# 示例
+scripts/create_branch.sh ~/sites/fbi feature/20260702/common
 ```
 
-> **强制约束**：
-> - 分支必须从最新的 `master` 创建，不允许从其他 feature 分支派生
-> - 执行完毕后**默认切回操作前的原分支**，不停留在新分支
+脚本内部已实现：
+1. 校验分支名格式 `feature/YYYYMMDD/{type_or_owner}`，不符合直接拒绝
+2. 记录原分支，检查目标分支是否已存在（已存在则 SKIP，exit 0）
+3. 检查工作区：
+   - `??` 未跟踪文件 → 直接放行，不影响 checkout
+   - `M/A/D/R/C` tracked 改动 → **自动 stash**（含未跟踪，`-u`），记录 stash 标记
+4. 切到 `master` 并 `pull --ff-only`，从 master 创建新分支、`push -u`
+5. 切回原分支
+6. 若步骤 3 有 stash → **自动 stash pop** 恢复工作区
+7. 退出码：`0` = 成功或跳过，`1` = 失败需人工介入
+
+> **强制约束**：分支必须从最新的 `master` 创建，不允许从其他 feature 分支派生；执行完毕后默认切回操作前的原分支，不停留在新分支。
 
 ## 多项目批量创建
 
-当用户要求在多个项目同时创建同名分支：
+当用户要求在多个项目同时创建同名分支，用同一个分支名循环调用脚本：
 
-1. 在每个项目仓库内**串行**执行上述流程（用函数封装，**不要用 `for p in $VAR` 字符串分词**，直接内联列表：`for p in fbi bi-common ...`）
-2. 用 `git -C $DIR` 操作各仓库，**不要 cd 切换目录**
-3. 任一项目失败必须立即报告，不要继续静默执行剩余项目
-4. 全部完成后输出汇总表：`项目 | 分支名 | 远端推送 | 切回分支`
+```bash
+for p in fbi bi-common ard-api ard-etl message nl-data report hbi; do
+  scripts/create_branch.sh ~/sites/$p feature/20260702/common || { echo "STOPPED at $p"; break; }
+done
+```
+
+1. **串行执行**，任一项目失败（exit 1）立即停止，不静默跳过继续
+2. 用户处理完冲突（stash/commit）后，**重新跑同一个 for 循环**——已成功的项目会因「本地分支已存在」自动 SKIP，不会重复创建或报错
+3. 全部完成后汇总：`项目 | 分支名 | 远端推送 | 切回分支`
 
 ## 校验规则
 
