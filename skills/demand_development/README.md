@@ -4,7 +4,7 @@ PHP 项目需求开发的**强状态门控**全流程 Skill：从需求拆解到
 
 ## 用途
 
-覆盖 PHP（Phalcon / fbi / bi-common / ard-* 等）项目的需求开发、功能优化、功能迁移、需求文档阅读等场景，把开发拆成 8 个 Step 串行执行。
+覆盖 PHP（Phalcon / fbi / bi-common / ard-* 等）项目的需求开发、功能优化、功能迁移、需求文档阅读等场景，把开发拆成 9 个 Step 串行执行。
 
 ## 触发场景
 
@@ -35,10 +35,11 @@ PHP 项目需求开发的**强状态门控**全流程 Skill：从需求拆解到
 | 1 | 开发方案设计 | 接口 / 数据 / 影响面 / 自检 |
 | 2 | 分步实现 | 每子步骤三阶段循环（见 implementation-loop.md） |
 | 3 | 测试验证 | Docker 容器内执行，调用 php-testing skill |
-| 4 | Yapi 文档同步 | 仅接口改动时 |
-| 5 | 复盘闭环 | 目标 / 结果 / 根因 / 可复用模式 |
-| 6 | 测试验收信息整理 | — |
-| 7 | 知识库同步 | 条件触发：API 改动调 api-analyzer，处罚任务调处罚知识库 |
+| 4 | 技术评审文档 | 测试通过后整理：接口/Task 改动清单、SQL 全量注释、逻辑变动伪代码 |
+| 5 | Yapi 文档同步 | 仅接口改动时 |
+| 6 | 复盘闭环 | 目标 / 结果 / 根因 / 可复用模式 |
+| 7 | 测试验收信息整理 | — |
+| 8 | 知识库同步 | 条件触发：API 改动调 api-analyzer，处罚任务调处罚知识库 |
 
 ## 目录结构
 
@@ -51,10 +52,11 @@ demand_development/
 │   ├── design-template.md         # Step 1 方案设计模板
 │   ├── implementation-loop.md     # Step 2 子步骤三阶段循环
 │   ├── test-template.md           # Step 3 测试策略入口
-│   ├── qa-template.md             # 测试用例 / 问答模板
-│   ├── yapi.md                    # Step 4 Swagger 接口文档规范
-│   ├── retrospect-template.md     # Step 5 复盘模板
-│   ├── knowledge-sync.md          # Step 7 知识库同步规则
+│   ├── tech-review-template.md    # Step 4 技术评审文档模板
+│   ├── yapi.md                    # Step 5 Swagger 接口文档规范
+│   ├── retrospect-template.md     # Step 6 复盘模板
+│   ├── qa-template.md             # Step 7 测试验收信息模板
+│   ├── knowledge-sync.md          # Step 8 知识库同步规则
 │   ├── git.md                     # 分支命名 / 创建流程
 │   └── docker-containers.md       # 容器清单 / 执行命令 / 路径映射
 └── workspace/

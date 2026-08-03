@@ -11,10 +11,11 @@
 | `start_step_2` | 执行分步实现（进入第 1 个子步骤的"计划"阶段） |
 | `start_step_2_substep_N` | 执行子步骤 N 的三阶段循环 |
 | `start_step_3` | 执行测试验证 |
-| `start_step_4` | 执行 Yapi 文档同步 |
-| `start_step_5` | 执行复盘闭环 |
-| `start_step_6` | 执行测试验收信息整理 |
-| `start_step_7` | 执行知识库同步（按改动类型调用 api-analyzer / punish-knowledge-base） |
+| `start_step_4` | 执行技术评审文档整理 |
+| `start_step_5` | 执行 Yapi 文档同步 |
+| `start_step_6` | 执行复盘闭环 |
+| `start_step_7` | 执行测试验收信息整理 |
+| `start_step_8` | 执行知识库同步（按改动类型调用 api-analyzer / punish-knowledge-base） |
 | `completed` | 需求已完成，不再响应开发相关请求 |
 
 ### 当用户要求跳步时
@@ -98,10 +99,11 @@
 | Step 1 | `reference/design-template.md`<br>`reference/git.md` | 方案格式；Git 分支规范 |
 | Step 2（每个子步骤） | `reference/implementation-loop.md` | 三阶段循环（计划→实现→Review） |
 | Step 3 | `reference/test-template.md`<br>`reference/docker-containers.md`<br>`../../php-testing/SKILL.md`<br>`../../php-testing/reference/pyramid.md`<br>`../../php-testing/reference/anti-fake-test.md`<br>（按测试类型再读 unit-test.md / integration-test.md / e2e-test.md） | Step 3 入口；容器环境；php-testing skill 路由 + 金字塔判定 + 反伪三件套 |
-| Step 4 | `reference/yapi.md` | Yapi/Swagger 规范 |
-| Step 5 | `reference/retrospect-template.md` | 复盘四要素 |
-| Step 6 | `reference/qa-template.md` | 测试验收信息模板 |
-| Step 7 | `reference/knowledge-sync.md` | 知识库同步触发条件与流程 |
+| Step 4 | `reference/tech-review-template.md` | 技术评审文档模板（接口/Task/SQL/伪代码） |
+| Step 5 | `reference/yapi.md` | Yapi/Swagger 规范 |
+| Step 6 | `reference/retrospect-template.md` | 复盘四要素 |
+| Step 7 | `reference/qa-template.md` | 测试验收信息模板 |
+| Step 8 | `reference/knowledge-sync.md` | 知识库同步触发条件与流程 |
 
 > ⚠️ 规则文件中若引用其他文件（链接/路径），**必须递归读取被引用文件**，不能仅看标题推断内容。
 
@@ -115,10 +117,11 @@
 | Step 1 | 方案可落地、影响面分析完整、自检清单通过 | 用户回复"通过" |
 | Step 2 | 每子步骤：计划→实现→证据→CodeReview 全部通过 | 用户回复"通过" |
 | Step 3 | 测试覆盖率 ≥80%、关键用例通过、php-testing checklist 5 类自检全部勾选、`workspace/docs/{需求号}-测试报告.md` 文件已落盘 | 用户回复"通过" |
-| Step 4 | Swagger 格式正确、路径规范 | 用户回复"通过" |
-| Step 5 | 目标/结果/根因/模式四要素完整 | 用户回复"通过" |
-| Step 6 | 测试验收信息完整（10个章节）、`workspace/docs/{需求号}-测试验收信息.md` 文件已落盘 | 用户回复"通过" |
-| Step 7 | 按改动类型完成同步：API 改动 → api-analyzer 已执行且 FAQ 更新；处罚任务改动 → punish-knowledge-base 已执行且手册更新；均不涉及 → 显式说明并跳过 | 用户回复"通过" |
+| Step 4 | 接口/Task/SQL 清单基于实际 git diff 梳理、SQL 全量且逐条注释、逻辑变动有伪代码、全文不超 300 行、`workspace/docs/{需求号}-技术评审.md` 文件已落盘 | 用户回复"通过" |
+| Step 5 | Swagger 格式正确、路径规范 | 用户回复"通过" |
+| Step 6 | 目标/结果/根因/模式四要素完整 | 用户回复"通过" |
+| Step 7 | 测试验收信息完整（10个章节）、`workspace/docs/{需求号}-测试验收信息.md` 文件已落盘 | 用户回复"通过" |
+| Step 8 | 按改动类型完成同步：API 改动 → api-analyzer 已执行且 FAQ 更新；处罚任务改动 → punish-knowledge-base 已执行且手册更新；均不涉及 → 显式说明并跳过 | 用户回复"通过" |
 
 ---
 
@@ -132,8 +135,9 @@
 | Step 2（计划阶段） | `Explore` | 探索子步骤涉及的当前实现细节，为计划提供精准文件列表 | 每个子步骤写计划前 |
 | Step 2（Review阶段） | `code-reviewer` | 代码质量检查 | 每个子步骤代码写完后立即调用 |
 | Step 3 | `e2e-runner` | 容器内测试执行 | 测试脚本编写完成后 |
-| Step 4 | `doc-updater` | Yapi/Swagger 生成 | 接口改动确认后 |
-| Step 5 | `doc-updater` | 复盘文档归档 | 复盘内容确认后 |
+| Step 4 | `Explore` | 基于 git diff 梳理接口/Task/SQL 实际改动清单 | 技术评审文档编写前 |
+| Step 5 | `doc-updater` | Yapi/Swagger 生成 | 接口改动确认后 |
+| Step 6 | `doc-updater` | 复盘文档归档 | 复盘内容确认后 |
 
 ### Explore subagent 调用规范
 

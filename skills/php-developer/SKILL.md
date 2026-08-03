@@ -38,6 +38,7 @@ PHP 项目开发规范和最佳实践。
   - 类：PascalCase
   - 方法/函数：camelCase
   - 常量：UPPER_SNAKE_CASE
+- **循环内禁止 `array_merge`**：每次调用都会复制整个目标数组，循环次数多时是 O(n²) 开销。改为循环内把子结果 `[] =` 收集进一个"数组的数组"，循环结束后用 `array_merge(...$chunks)`（或 `array_merge([], ...$chunks)`）一次性展开合并。批量查询分批（`array_chunk` + IN）场景尤其容易踩这个坑，务必检查。详见 [SQL 查询规范](references/sql.md) 的批量合并示例。
 
 ## RESTful API 规范
 **这非常重要**：所有API接口开发必须仔细阅读此规范

@@ -101,3 +101,35 @@ $sql = 'UPDATE video_compress_task SET status = :status WHERE id = :id';
 - 所有外部输入必须经过过滤/校验。
 - 返回给前端的字符串需要考虑 XSS（特别是富文本/HTML 场景）。
 - 禁止在日志中记录敏感信息（密码、token 等）。
+
+### 7. 批量查询分批（`array_chunk` + IN）时，禁止在循环内 `array_merge`
+
+`array_merge` 每次调用都会把左边整个数组复制一遍，放进循环里随着 chunk 数增多是 O(n²) 开销。正确写法是循环内只收集，循环结束后一次性合并：
+
+错误写法（循环内合并，规模大时明显变慢）：
+```php
+$ids = [];
+foreach (array_chunk($pnos, 300) as $pno_chunk) {
+    $rows = $this->getDI()->get('db_bi')->fetchAll($sql, \Phalcon\Db::FETCH_ASSOC, $binds);
+    $ids = array_merge($ids, array_column($rows, 'id'));  // 错误：循环内 array_merge
+}
+```
+
+正确写法（循环内收集，循环外一次性合并）：
+```php
+$id_chunks = [];
+foreach (array_chunk($pnos, 300) as $pno_chunk) {
+    $rows = $this->getDI()->get('db_bi')->fetchAll($sql, \Phalcon\Db::FETCH_ASSOC, $binds);
+    $id_chunks[] = array_column($rows, 'id');
+}
+$ids = empty($id_chunks) ? [] : array_merge(...$id_chunks);
+```
+
+如果每次循环产出的是关联数组且要按 key 合并（如 `[pno => cnt]` 这种映射，不是列表拼接），用 `+=`（数组并集运算符）而不是 `array_merge`，同样不要在语义上等价于"list拼接"的场景下混用：
+```php
+$count_map = [];
+foreach (array_chunk($pnos, 300) as $pno_chunk) {
+    $rows = ...;
+    $count_map += array_column($rows, 'cnt', 'pno');  // 按key合并，不是array_merge
+}
+```
