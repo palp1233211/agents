@@ -102,7 +102,20 @@ $sql = 'UPDATE video_compress_task SET status = :status WHERE id = :id';
 - 返回给前端的字符串需要考虑 XSS（特别是富文本/HTML 场景）。
 - 禁止在日志中记录敏感信息（密码、token 等）。
 
-### 7. 批量查询分批（`array_chunk` + IN）时，禁止在循环内 `array_merge`
+### 7. 动态 `IN` / `NOT IN` 必须分批，且禁止在循环内 `array_merge`
+
+只要 `IN` / `NOT IN` 的值来自运行时数组，就必须先去重和校验，再使用 `array_chunk` 分批查询。除非项目已有更严格的批次规范，默认每批最多 500 个值。
+
+这是硬性规则，不能因为以下原因省略分批：
+
+- 当前环境估算只有几百或几千条；
+- 上游已经过滤了部分数据；
+- 超过一定数量时已有日志或告警；
+- 当前数据库暂时能够执行一次性大 `IN`。
+
+每个分片必须独立生成占位符并参数绑定。空数组应在查询前直接返回，避免生成 `IN ()`。数量告警只用于观测，不能代替分批保护。
+
+循环外合并结果时必须写成 `array_merge([], ...$data_chunks)`，第一个参数必须显式传空数组；即使当前只有一个结果子集，也不省略该参数，确保合并形式统一。
 
 `array_merge` 每次调用都会把左边整个数组复制一遍，放进循环里随着 chunk 数增多是 O(n²) 开销。正确写法是循环内只收集，循环结束后一次性合并：
 
@@ -117,12 +130,12 @@ foreach (array_chunk($pnos, 300) as $pno_chunk) {
 
 正确写法（循环内收集，循环外一次性合并）：
 ```php
-$id_chunks = [];
-foreach (array_chunk($pnos, 300) as $pno_chunk) {
+$row_chunks = [];
+foreach (array_chunk($pnos, 500) as $pno_chunk) {
     $rows = $this->getDI()->get('db_bi')->fetchAll($sql, \Phalcon\Db::FETCH_ASSOC, $binds);
-    $id_chunks[] = array_column($rows, 'id');
+    $row_chunks[] = $rows;
 }
-$ids = empty($id_chunks) ? [] : array_merge(...$id_chunks);
+$rows = empty($row_chunks) ? [] : array_merge([], ...$row_chunks);
 ```
 
 如果每次循环产出的是关联数组且要按 key 合并（如 `[pno => cnt]` 这种映射，不是列表拼接），用 `+=`（数组并集运算符）而不是 `array_merge`，同样不要在语义上等价于"list拼接"的场景下混用：

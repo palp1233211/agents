@@ -1,7 +1,6 @@
 ---
 name: php-developer
 description: PHP 项目开发与维护：包括代码开发、阅读、分析、优化、重构、问题排查。触发场景：提到 PHP、Phalcon、bi-common、fbi、ard-* 等项目，或涉及内存溢出、性能优化等 PHP 相关问题。
-version: 1.0.0
 ---
 
 # PHP Developer Skill
@@ -20,6 +19,8 @@ PHP 项目开发规范和最佳实践。
 
 - 所有 SQL 必须使用参数绑定，禁止拼接变量。
 - 所有 SQL 查询必须用 `try-catch`，并在异常中附带 SQL 语句。
+- 运行时数组生成的动态 `IN` / `NOT IN` 必须先去重、校验并使用 `array_chunk` 分批查询；除非项目已有更严格约定，默认每批最多 500 个值。不能因为当前数据量较小或已有数量告警而跳过分批。
+- 分批结果禁止在循环内 `array_merge`；循环内收集各批结果，循环结束后使用 `array_merge([], ...$data_chunks)` 只合并一次。第一个参数必须显式传空数组，保证只有一个结果子集时也使用统一、安全的合并形式。
 
 详见 [SQL 查询规范](references/sql.md)
 
@@ -38,7 +39,8 @@ PHP 项目开发规范和最佳实践。
   - 类：PascalCase
   - 方法/函数：camelCase
   - 常量：UPPER_SNAKE_CASE
-- **循环内禁止 `array_merge`**：每次调用都会复制整个目标数组，循环次数多时是 O(n²) 开销。改为循环内把子结果 `[] =` 收集进一个"数组的数组"，循环结束后用 `array_merge(...$chunks)`（或 `array_merge([], ...$chunks)`）一次性展开合并。批量查询分批（`array_chunk` + IN）场景尤其容易踩这个坑，务必检查。详见 [SQL 查询规范](references/sql.md) 的批量合并示例。
+- **循环内禁止 `array_merge`**：每次调用都会复制整个目标数组，循环次数多时是 O(n²) 开销。改为循环内把子结果 `[] =` 收集进一个"数组的数组"，循环结束后必须用 `array_merge([], ...$chunks)` 一次性展开合并；禁止省略第一个空数组参数。批量查询分批（`array_chunk` + IN）场景尤其容易踩这个坑，务必检查。详见 [SQL 查询规范](references/sql.md) 的批量合并示例。
+- **动态 IN 自检**：提交实现前搜索本次新增/修改 SQL 中的 `IN (`、`NOT IN (`；只要值来自运行时数组，就必须确认已分批、每批独立绑定、空数组提前返回、结果在循环外通过 `array_merge([], ...$data_chunks)` 一次合并。
 
 ## RESTful API 规范
 **这非常重要**：所有API接口开发必须仔细阅读此规范

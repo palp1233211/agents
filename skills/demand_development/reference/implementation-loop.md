@@ -146,6 +146,7 @@
 □ 错误处理完整
 □ 无安全漏洞
 □ Task/Controller 未直接写 SQL
+□ 本次新增/修改的动态 `IN` / `NOT IN` 已使用 `array_chunk` 分批、每批独立绑定，且仅在循环外使用 `array_merge([], ...$data_chunks)` 合并（第一个参数必须为空数组）
 □ **若有设计偏离：Step 1 设计文档已同步更新，代码 diff 与文档 diff 一致**
 □ **若无偏离：已确认本次实现完全符合 Step 1 设计**
 
@@ -167,7 +168,7 @@
   1. 本子步骤范围（文件列表 + 功能点）
   2. 变更摘要（改了什么、为什么）
   3. 关注点（性能 / 安全 / 业务规则命中 / 边界 / 并发）
-  4. 本项目约束（PSR 规范、禁用 exit()、Task/Controller 不写 SQL 等，见 CLAUDE.md）
+  4. 本项目约束（PSR 规范、禁用 exit()、Task/Controller 不写 SQL 等，见 CLAUDE.md）；若存在运行时数组生成的动态 `IN` / `NOT IN`，必须检查是否使用 `array_chunk` 分批、每批独立绑定，并仅在循环外使用 `array_merge([], ...$data_chunks)` 合并
   5. **设计文档一致性检查**：附 Step 1 设计文档相关段落 + 本次实际改动，
      要求 code-reviewer 校验代码与设计是否一致；如不一致，明确指出是
      "代码偏离设计未同步" 还是 "设计已同步、代码符合新设计"
