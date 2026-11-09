@@ -26,6 +26,19 @@ skill 被调用后，frontmatter 中声明的 hook 在本会话内持续生效�
 cd skills/demand_development/hooks && python3 -m unittest test_gate
 ```
 
+## 知识进化
+
+用户的纠正、意见和告知的业务事实（表、字段含义、口径）按类型分四处保存。通用规则见 `~/.claude/knowledge/README.md`「知识协议」，本 skill 的补充规则见 `reference/learning.md`：
+
+| 类别 | 保存位置 | 调取时机 |
+|------|---------|---------|
+| 只对本需求有效 | STATE「关键决策」 | 本需求全程 |
+| 业务规则 / 口径 | `~/.claude/knowledge/business/{业务域}.md`（共享，真实目录为仓库 `memory/knowledge/`） | Step 0、1 |
+| 代码规范 | `php-developer/learned/{分类}.md` | Step 2 写代码与 CodeReview |
+| 流程做法 | 本 skill `learned/{步骤}.md` | 进入对应 Step |
+
+通用提醒 hook `~/.claude/knowledge/hooks/learn_remind.py` 检测到疑似纠正或业务事实时提醒记录；实时先记入 STATE「纠正记录」，Step 4 复盘时列「知识升级清单」，用户「通过」后写入长期库。用户说「记住」「以后都」时立即写入。
+
 ## 流程概览
 
 | Step | 动作 | 确认次数 |
@@ -61,7 +74,9 @@ demand_development/
 │   ├── yapi.md                    # Step 4 · B Swagger 规范
 │   ├── retrospect-template.md     # Step 4 · C 复盘
 │   ├── qa-template.md             # Step 4 · D 测试验收信息
-│   └── knowledge-sync.md          # Step 5 知识库同步
+│   ├── knowledge-sync.md          # Step 5 知识库同步
+│   └── learning.md                # 知识进化：分类 / 记录 / 升级 / 调取
+├── learned/                       # 流程经验（按步骤分文件，按需创建）
 └── workspace/                     # 不入库
     ├── states/                    # STATE 文件、.current、archive/
     └── docs/                      # 需求产物

@@ -52,7 +52,7 @@ Step 1 方案文档 `workspace/docs/{需求编号}-方案.md` 是唯一事实来
 
 1. **实现**：用 Skill tool 调用 `php-developer`，传入子步骤目标、计划、Explore 得到的代码上下文。代码规范（SQL、分层、命名、动态 IN 分批等）以 php-developer 为准，本文件不重复。
 2. **自检**：在容器里跑计划中的验证命令；逐项核对 php-developer 规范；有偏离则同步更新方案文档。
-3. **CodeReview**：用 Agent tool 调用 `code-reviewer`，提供范围、变更摘要、关注点（性能/安全/业务规则/边界/并发）、方案相关段落（要求校验代码与方案一致）。
+3. **CodeReview**：用 Agent tool 调用 `code-reviewer`，提供范围、变更摘要、关注点（性能/安全/业务规则/边界/并发）、方案相关段落（要求校验代码与方案一致），以及 `php-developer/learned/` 与共享业务知识库中和本次改动相关的条目（要求逐条核对）。
 4. **修复**：CRITICAL / HIGH 必须修完；MEDIUM 尽量修，不修的说明原因。
 5. **汇报**：
 

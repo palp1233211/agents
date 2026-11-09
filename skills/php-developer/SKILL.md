@@ -48,6 +48,15 @@ PHP 项目开发规范和最佳实践。
 - 禁止使用 `exit()` / `die()` 结束流程，用返回值或异常。
 - 项目 CLAUDE.md 有更具体的约束时以项目为准。
 
+## 经验库（learned/）
+
+用户纠正过的代码写法沉淀在本 skill 的 `learned/` 下，是对本规范的补充和修正，冲突时以 learned 为准。
+
+- **读**：开始写代码前，读 `learned/` 下所有存在的文件
+- **写**：用户纠正代码写法时，按 `~/.claude/knowledge/README.md`「知识协议」写入对应分类：`SQL.md`、`分层与结构.md`、`命名与风格.md`、`框架与环境.md`、`其他.md`
+- 业务规则、指标口径不写这里，写共享知识库 `~/.claude/knowledge/business/`
+- 被 demand_development 调用时由它统一记录（先记 STATE「纠正记录」，复盘时升级），这里不重复写
+
 ## RESTful API 规范
 **这非常重要**：所有API接口开发必须仔细阅读此规范
 详见 [RESTful API 规范](references/RESTful_api.md)

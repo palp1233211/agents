@@ -13,7 +13,8 @@ class GateTestBase(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         root = os.path.realpath(self.tmp.name)
         self.home = os.path.join(root, "home")
-        self.skill = os.path.join(root, "skill")
+        self.repo = os.path.join(root, "agents")
+        self.skill = os.path.join(self.repo, "skills", "demand_development")
         self.project = os.path.join(root, "project")
         self.states = os.path.join(self.skill, "workspace", "states")
         for d in (self.home, self.states, self.project):
@@ -410,6 +411,25 @@ class BashGateTest(GateTestBase):
                     "sed -n '1,20p' workspace/states/STATE-REQ-billing.md",
                     "cat STATE-100.md > /tmp/backup.txt"):
             self.assertEqual(self.call("Bash", {"command": cmd})[0], 0, cmd)
+
+
+class KnowledgeStoreTest(GateTestBase):
+    def test_knowledge_stores_writable_in_any_step(self):
+        self.set_state("start_step_0")
+        memory = os.path.join(self.repo, "memory", "knowledge")
+        os.makedirs(os.path.join(memory, "business"))
+        os.makedirs(os.path.join(self.home, ".claude"), exist_ok=True)
+        os.symlink(memory, os.path.join(self.home, ".claude", "knowledge"))
+        paths = [os.path.join(self.home, ".claude", "knowledge", "business", "处罚.md"),
+                 os.path.join(self.repo, "skills", "php-developer", "learned", "SQL.md"),
+                 os.path.join(self.repo, "skills", "demand_development", "learned", "需求拆解.md")]
+        for path in paths:
+            self.assertEqual(self.call("Write", {"file_path": path, "content": "x"})[0], 0, path)
+
+    def test_project_next_to_repo_is_still_gated(self):
+        self.set_state("start_step_0")
+        sibling = os.path.join(os.path.dirname(self.repo), "agents-other", "a.php")
+        self.assertEqual(self.call("Write", {"file_path": sibling, "content": "x"})[0], 2)
 
 
 class ReminderTest(GateTestBase):

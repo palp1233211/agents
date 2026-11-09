@@ -34,7 +34,9 @@ class Ctx:
         self.payload = payload
         self.skill_dir = os.path.realpath(skill_dir)
         self.states = os.path.join(self.skill_dir, "workspace", "states")
-        self.free_roots = [self.skill_dir, os.path.realpath(os.path.join(home, ".claude"))]
+        repo_root = os.path.dirname(os.path.dirname(self.skill_dir))
+        self.free_roots = [os.path.join(repo_root, "skills"), os.path.join(repo_root, "memory"),
+                           os.path.realpath(os.path.join(home, ".claude"))]
         self.free_roots += [os.path.realpath(p) for p in tmp_roots]
         sid = str(payload.get("session_id") or "")
         self.session = sid if SESSION_ID.match(sid) else None

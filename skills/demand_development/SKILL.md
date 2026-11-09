@@ -11,6 +11,8 @@ hooks:
     - hooks:
         - type: command
           command: 'python3 "$HOME/.claude/skills/demand_development/hooks/gate.py"'
+        - type: command
+          command: 'python3 "$HOME/.claude/knowledge/hooks/learn_remind.py" --skill demand_development'
 ---
 
 ## 工作方式
@@ -56,6 +58,10 @@ hooks:
 Step 0（拆解 + 简版方案）→ 通过 → 建分支 → start_step_2_substep_1_impl
 → Step 3 → Step 4（只写测试验收信息 + 三行复盘）→ Step 5（条件）
 ```
+
+### 知识进化
+
+用户的每条纠正、意见或告知的业务事实（表、字段含义、口径），按通用知识协议 `~/.claude/knowledge/README.md` 和本 skill 补充规则 `reference/learning.md` 归类：本需求 → STATE 关键决策；业务规则 → 共享知识库 `~/.claude/knowledge/business/`；代码规范 → php-developer 的 `learned/`；流程做法 → 本 skill 的 `learned/`。实时先记入 STATE「纠正记录」，Step 4 复盘时升级进长期库；用户说「记住」「以后都」时立即写入。`learn_remind` hook 检测到疑似纠正或业务事实时会提醒。
 
 ### 临时关闭门控
 
