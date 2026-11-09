@@ -1,60 +1,65 @@
 ---
 name: demand_development
 description: PHP 项目开发与维护 需求开发，功能优化、功能迁移、阅读需求文档 等 相关问题。
+hooks:
+  PreToolUse:
+    - matcher: "Edit|Write|MultiEdit|NotebookEdit|Bash"
+      hooks:
+        - type: command
+          command: 'python3 "$HOME/.claude/skills/demand_development/hooks/gate.py"'
+  UserPromptSubmit:
+    - hooks:
+        - type: command
+          command: 'python3 "$HOME/.claude/skills/demand_development/hooks/gate.py"'
 ---
 
-## 本 skill 的工作方式
+## 工作方式
 
-这是一个**强状态门控**的需求开发流程。每个需求有独立的 STATE 文件，STATE 中的 `allowed_next_action` 字段决定当前唯一允许的操作。AI 必须严格按门控执行，不得跳步。
+强状态门控的需求开发流程。门控由 hook（`hooks/gate.py`）强制执行，不靠自觉：
 
----
+- **改项目代码**只在 `start_step_2_substep_N_impl` 和 `start_step_3` 阶段放行，其他阶段 Edit/Write 会被拦截
+- **推进 `allowed_next_action`** 要求用户最新一条消息明确「通过」，一次「通过」只推进一步
+- 每轮用户消息会自动注入当前需求和 `allowed_next_action`
+- 改代码、改 STATE 一律用 Edit/Write，不用 shell（shell 绕过门控）
 
-## 激活后第一步（必须按顺序执行）
-
-1. **读规则**：用 Read 工具读 `reference/checklist.md`，获取门控规则和各 Step 必读文件表
-2. **定位 STATE**：扫描 `~/.claude/skills/demand_development/workspace/states/` 目录
-   - **有进行中的 STATE 文件** → 读取该文件，确认 `allowed_next_action`
-   - **只有 archive 子目录或空目录** → 等待用户提供需求文档；收到需求后，从 `~/.claude/skills/demand_development/workspace/states/STATE-TEMPLATE.md` 复制创建 `STATE-{需求编号}.md`
-   - **有多个进行中 STATE** → 列出让用户选择
-3. **按门控执行**：根据 `allowed_next_action` 的值，读对应 Step 的必读文件（见 checklist.md 中的强制阅读表），然后执行该 Step
-
-⛔ 严禁行为：
-- 未读 STATE 就开始工作
-- 未读 Step 必读文件就输出交付物
-- `allowed_next_action` 为 X 时执行非 X 的操作
-- 未收到用户明确"通过"就更新 STATE
-- 将用户对具体疑问的回应（如"这个不是问题"、"不用管"、"好的"）视为阶段通过确认——**用户回应疑问 ≠ 通过确认，两者是独立行为**
+被 hook 拦截时，按拦截提示回到正确步骤，不要换方式绕过。
 
 ---
 
-## 流程概览（详细规则见 reference/checklist.md）
+## 激活后
 
-| Step | 动作 |
-|------|------|
-| 0 | 需求拆解 |
-| 1 | 开发方案设计 |
-| 2 | 分步实现（每子步骤三阶段循环） |
-| 3 | 测试验证（Docker 容器内） |
-| 4 | 技术评审文档（测试通过后整理接口/Task/SQL/伪代码） |
-| 5 | Yapi 文档同步（仅接口改动时） |
-| 6 | 复盘闭环 |
-| 7 | 测试验收信息整理 |
-| 8 | 知识库同步（条件触发） |
+1. **选定需求**：扫描 `workspace/states/`（不含 `archive/`）
+   - 一个进行中 → 用它；多个 → 列出让用户选；没有 → 等用户给需求文档，按 `reference/state-template.md` 创建 `STATE-{需求编号}.md`
+   - 选定后用 Write 工具把需求编号写入 `workspace/states/.current`。hook 会按会话记录，多个会话可以各自选不同需求；本会话没写过就视为未选定
+   - 并行开发多个需求时，每个需求各用一个 git worktree，避免同一目录来回切分支
+2. **读必读文件**：按 `reference/checklist.md` 的 Step 必读文件表，读当前 `allowed_next_action` 对应文件
+3. **执行并验收**：输出交付物，以验收确认语结尾，等用户「通过」后更新 STATE
 
-每步完成后必须获得用户明确"通过"确认才能更新 STATE 并进入下一步。**各 Step 的必读文件见 `reference/checklist.md` 中的"Step 必读文件表"。**
+---
 
-### Step 8 触发条件
+## 流程
 
-Step 7 通过后，根据本次需求改动内容判定是否需要同步知识库：
+| Step | 动作 | 确认次数 |
+|------|------|---------|
+| 0 | 需求拆解（含是否走轻量模式的判定） | 1 |
+| 1 | 开发方案设计 + 建需求分支 | 1 |
+| 2 | 分步实现：每子步骤确认计划，实现与 CodeReview 自动跑完 | 每子步骤 1 |
+| 3 | 测试验证（Docker 容器内，调用 php-testing） | 1 |
+| 4 | 收尾文档：技术评审 + Yapi（有接口改动时）+ 复盘 + 测试验收信息 | 1 |
+| 5 | 知识库同步（API / 处罚任务改动时，否则直接 completed） | 0~1 |
 
-| 改动类型 | 必须执行的 skill | 同步目标 |
-|---------|----------------|---------|
-| 涉及 API 接口（新增/修改/删除路由、参数、返回结构） | `api-analyzer` | FAQ 索引 + 飞书接口文档 |
-| 涉及处罚任务相关代码（处罚规则、处罚任务类、判罚逻辑） | `punish-knowledge-base` | 处罚业务知识库 |
+### 轻量模式
 
-- 两类改动可同时存在，需依次执行两个 skill
-- 若两类均不涉及，Step 8 跳过，直接置 `completed`
-- 执行 api-analyzer / punish-knowledge-base 时，按各自 SKILL 的入口流程走，完成后回到 demand_development 更新 STATE
+适用：改动 ≤ 2 个文件、无表结构变更、无接口契约变化（bug 修复、小优化）。Step 0 判定命中时提议，用户「通过」即启用，STATE 的 `模式` 记为 `lite`：
+
+```
+Step 0（拆解 + 简版方案）→ 通过 → 建分支 → start_step_2_substep_1_impl
+→ Step 3 → Step 4（只写测试验收信息 + 三行复盘）→ Step 5（条件）
+```
+
+### 临时关闭门控
+
+做与当前需求无关的改动时，用户回复「关闭门控」后把 `.current` 写成 `off`（只影响本会话）；回到需求时写回需求编号。
 
 ---
 
@@ -62,6 +67,9 @@ Step 7 通过后，根据本次需求改动内容判定是否需要同步知识�
 
 | 类型 | 路径 |
 |------|------|
-| STATE 文件 | `~/.claude/skills/demand_development/workspace/states/STATE-{需求编号}.md` |
-| STATE 归档 | `~/.claude/skills/demand_development/workspace/states/archive/` |
-| 方案/测试/复盘/验收文档 | `~/.claude/skills/demand_development/workspace/docs/` |
+| STATE 文件 | `workspace/states/STATE-{需求编号}.md` |
+| 当前需求指针 | `workspace/states/.current` |
+| STATE 归档 | `workspace/states/archive/` |
+| 方案/测试/收尾文档 | `workspace/docs/` |
+
+以上路径均相对 `~/.claude/skills/demand_development/`。

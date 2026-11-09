@@ -26,7 +26,7 @@ agents/
 
 | Skill | 用途 | 触发场景 | 门控 |
 |-------|------|---------|:---:|
-| [`demand_development`](skills/demand_development/README.md) | 需求开发全流程（拆解→设计→实现→测试→Yapi→复盘→验收→知识库同步） | PHP 项目需求开发、功能优化/迁移 | ✅ |
+| [`demand_development`](skills/demand_development/README.md) | 需求开发全流程（拆解→设计→实现→测试→收尾文档→知识库同步），hook 强制门控，支持轻量模式 | PHP 项目需求开发、功能优化/迁移 | ✅ |
 | [`webcommon`](skills/webcommon/README.md) | 从项目中彻底剥离 webcommon 依赖，迁移到本地（只复制不改写） | 公共库依赖移除 | ✅ |
 | [`api-analyzer`](skills/api-analyzer/README.md) | 接口逆向分析：路由→参数/SQL/翻译文档→飞书知识库 | "分析接口 / 接口文档化 / 这个接口干了什么" | — |
 | [`php-developer`](skills/php-developer/README.md) | PHP/Phalcon 开发规范（SQL 绑定、PSR、命名空间、RESTful） | PHP 代码开发、阅读、优化、排查 | — |

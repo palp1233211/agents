@@ -42,6 +42,12 @@ PHP 项目开发规范和最佳实践。
 - **循环内禁止 `array_merge`**：每次调用都会复制整个目标数组，循环次数多时是 O(n²) 开销。改为循环内把子结果 `[] =` 收集进一个"数组的数组"，循环结束后必须用 `array_merge([], ...$chunks)` 一次性展开合并；禁止省略第一个空数组参数。批量查询分批（`array_chunk` + IN）场景尤其容易踩这个坑，务必检查。详见 [SQL 查询规范](references/sql.md) 的批量合并示例。
 - **动态 IN 自检**：提交实现前搜索本次新增/修改 SQL 中的 `IN (`、`NOT IN (`；只要值来自运行时数组，就必须确认已分批、每批独立绑定、空数组提前返回、结果在循环外通过 `array_merge([], ...$data_chunks)` 一次合并。
 
+### 4. 分层约束
+
+- Task / Controller 不直接写 SQL，SQL 下沉到 BLL / Model。
+- 禁止使用 `exit()` / `die()` 结束流程，用返回值或异常。
+- 项目 CLAUDE.md 有更具体的约束时以项目为准。
+
 ## RESTful API 规范
 **这非常重要**：所有API接口开发必须仔细阅读此规范
 详见 [RESTful API 规范](references/RESTful_api.md)
