@@ -70,7 +70,7 @@ demand_development/
 │   ├── test-template.md           # Step 3 测试入口
 │   ├── docker-containers.md       # 容器清单 / 执行命令
 │   ├── closing.md                 # Step 4 收尾入口
-│   ├── tech-review-template.md    # Step 4 · A 技术评审
+│   ├── tech-review-template.md    # Step 4 · A 技术评审（复制飞书模板到 年/月 目录，图表优先）
 │   ├── yapi.md                    # Step 4 · B Swagger 规范
 │   ├── retrospect-template.md     # Step 4 · C 复盘
 │   ├── qa-template.md             # Step 4 · D 测试验收信息
@@ -78,8 +78,9 @@ demand_development/
 │   └── learning.md                # 知识进化：分类 / 记录 / 升级 / 调取
 ├── learned/                       # 流程经验（按步骤分文件，按需创建）
 └── workspace/                     # 不入库
-    ├── states/                    # STATE 文件、.current、archive/
-    └── docs/                      # 需求产物
+    ├── states/                    # 进行中的 STATE、.current、.sessions/
+    ├── docs/                      # 进行中需求的产物
+    └── archive/{需求编号}/         # 已完成需求：STATE + 全部文档；MANIFEST.tsv 记录移动来源
 ```
 
 ## 强制约定

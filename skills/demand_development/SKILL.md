@@ -75,7 +75,7 @@ Step 0（拆解 + 简版方案）→ 通过 → 建分支 → start_step_2_subst
 |------|------|
 | STATE 文件 | `workspace/states/STATE-{需求编号}.md` |
 | 当前需求指针 | `workspace/states/.current` |
-| STATE 归档 | `workspace/states/archive/` |
+| 已完成需求归档 | `workspace/archive/{需求编号}/`（STATE + 全部文档） |
 | 方案/测试/收尾文档 | `workspace/docs/` |
 
 以上路径均相对 `~/.claude/skills/demand_development/`。

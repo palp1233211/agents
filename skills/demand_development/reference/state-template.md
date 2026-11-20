@@ -9,6 +9,7 @@
 | 需求文档 | {链接} |
 | 模式 | standard |
 | 需求分支 | - |
+| 技术评审 | -（Step 4 生成的飞书文档链接） |
 | 创建时间 | {YYYY-MM-DD HH:mm} |
 | **allowed_next_action** | `start_step_0` → 需求拆解 |
 

@@ -81,4 +81,4 @@ Step 5 完成时，主上下文需输出以下结构化报告：
 Step 5 知识库同步已完成（或已确认无需同步），请确认通过后将 STATE 置为 completed。
 ```
 
-收到用户明确"通过"后，更新 STATE 的 `allowed_next_action` 为 `completed`，并将 STATE 文件移至 `workspace/states/archive/`、清空 `.current`。
+收到用户明确"通过"后，更新 STATE 的 `allowed_next_action` 为 `completed`，并把 STATE 和 `workspace/docs/` 下该需求的所有文件（含 `yapi/` 中对应 JSON）移到 `workspace/archive/{需求编号}/`、清空 `.current`。

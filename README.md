@@ -54,7 +54,7 @@ agents/
 skills/{skill}/workspace/states/STATE-{编号}.md
 ```
 
-`allowed_next_action` 字段决定当前唯一可执行的操作，未获用户"通过"严禁更新 STATE 或跳步。完成后移至 `states/archive/`。
+`allowed_next_action` 字段决定当前唯一可执行的操作，未获用户"通过"严禁更新 STATE 或跳步。完成后移至 `states/archive/`（demand_development 为 `workspace/archive/{需求编号}/`，STATE 与文档一起归档）。
 
 ### 执行环境
 
