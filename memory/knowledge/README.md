@@ -1,13 +1,12 @@
 # 知识协议与提醒 hook
 
-本目录（agents 仓库的 `memory/knowledge/`，经 `~/.claude/knowledge` 软链访问）只放**机制**：知识协议和提醒 hook，受 git 管理。
+本目录（agents 仓库的 `memory/knowledge/`，经 `~/.claude/knowledge` 软链访问）放**机制**（知识协议、提醒 hook）和积累下来的**知识数据**。仓库是公开的，所以知识数据只留在本机，不进 git（已加入 `.gitignore`）：
 
-积累下来的知识**数据**不入库（仓库是公开的），放在仓库外的 `~/.claude/knowledge-data/`，原位置留软链接并已加入 `.gitignore`，所以下文里的路径照常使用：
-
-| 内容 | 真实位置 | 使用时的路径 |
-|------|---------|-------------|
-| 跨 skill 共享的业务知识（索引 `INDEX.md`） | `~/.claude/knowledge-data/business/` | `~/.claude/knowledge/business/` |
-| 各 skill 自己的做事经验 | `~/.claude/knowledge-data/learned/{skill}/` | `skills/{skill}/learned/` |
+| 内容 | 位置 | git |
+|------|------|-----|
+| 跨 skill 共享的业务知识（索引 `INDEX.md`） | `memory/knowledge/business/`，即 `~/.claude/knowledge/business/` | 不跟踪 |
+| 各 skill 自己的做事经验 | `skills/{skill}/learned/` | 不跟踪 |
+| 本协议 README、`hooks/` | 本目录 | 跟踪 |
 
 - `hooks/learn_remind.py`：通用的知识记录提醒 hook
 
@@ -74,7 +73,7 @@ hooks:
 用户纠正或告知业务事实时，按其「知识协议」记录。本 skill 的 learned/ 分类：{列出分类文件}。
 ```
 
-3. 给 skill 建 `learned/` 数据目录和软链（见下「知识数据存放」）。
+3. 在 skill 目录下建 `learned/`（`.gitignore` 的 `skills/*/learned` 已覆盖，不会入库）。
 
 被别的 skill 调用的 skill（比如 php-developer 由 demand_development 调用）不必再挂 hook，否则同一条消息会收到两次提醒。
 
@@ -86,15 +85,8 @@ cd memory/knowledge/hooks && python3 -m unittest test_learn_remind
 
 ---
 
-## 知识数据存放（不入库）
+## 知识数据不入库
 
-在新环境或给新 skill 接入时，在仓库根目录执行（`.gitignore` 已含 `skills/*/learned` 和 `memory/knowledge/business`）：
+`.gitignore` 已含 `skills/*/learned` 和 `memory/knowledge/business`，新增的知识文件自动被忽略，不需要额外配置。
 
-```bash
-D=~/.claude/knowledge-data
-mkdir -p $D/business $D/learned/{skill}
-ln -s $D/business memory/knowledge/business        # 每个环境一次
-ln -s $D/learned/{skill} skills/{skill}/learned    # 每个 skill 一次
-```
-
-`knowledge-data` 不在 git 里，换机器或重装前需要自己备份。
+知识数据不在 git 里，换机器、重装或误删前需要自己备份。
