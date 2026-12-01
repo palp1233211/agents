@@ -46,7 +46,7 @@ lark-cli drive files copy --as user \
 |------|---------|-------|-------|
 | 开发人 | `@小一` | `<cite type="user" user-id="{openId}"></cite>` | `lark-cli auth status --json --verify` 的 `identities.user.openId` |
 | 评审人 | `@小二 @小三` | 用户指定了就换成 @人（`contact +search-user` 反查 open_id），否则保留 | — |
-| 迭代周 | `xxxx年x月第x周` | 如 `2026年11月第1周` | 上线日期（需求分支名 `feature/{Ymd}/...` 中的日期）所在月的第 ⌈日÷7⌉ 周 |
+| 迭代周 | `xxxx年x月第x周` | 如 `2026年11月第1周` | 写文档当天的年月 + 第 ⌈日÷7⌉ 周（不是分支名里的上线日期；25392 用户纠正） |
 | 1.产品需求 | `XX需求` 段落 | `<cite type="doc" doc-id="{需求文档docx token}"></cite>` | STATE「需求文档」；wiki 链接先 `drive +inspect` 拿底层 token |
 | 2.3 开发周期 | 提示框里的 `xxxx年x月x日~xxxx年x月x日` | 如 `2026年11月4日~2026年11月5日` | STATE 进度表：Step 1 通过日 ~ Step 3 通过日 |
 

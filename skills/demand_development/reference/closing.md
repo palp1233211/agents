@@ -8,6 +8,7 @@
 | B Yapi 文档 | `yapi.md` | 有接口新增/修改时 | `workspace/docs/yapi/` |
 | C 复盘 + 知识升级 | `retrospect-template.md`、`learning.md` | 必写；轻量模式复盘只写三行，知识升级照常做 | `workspace/docs/{需求号}-复盘.md` |
 | D 测试验收信息 | `qa-template.md` | 必写 | `workspace/docs/{需求号}-测试验收信息.md` |
+| E 上线文档 | `release-doc-template.md` | 有上线 SQL / env / 任务 / 后置命令 / 下线接口时；全都没有则跳过 | 飞书：与技术评审同目录，链接记入汇报 |
 
 A 和 D 都以实际 `git diff` 为准；D 的数据表、SQL、配置等内容可直接引用 A 的飞书文档链接，不重复撰写。
 
@@ -24,6 +25,7 @@ A 和 D 都以实际 `git diff` 为准；D 的数据表、SQL、配置等内容�
 | B Yapi | 已写 / 跳过（无接口改动） | 路径 |
 | C 复盘 | 已写 | 路径 |
 | D 测试验收信息 | 已写 | 路径 |
+| E 上线文档 | 已写 / 跳过（无上线动作） | 飞书链接 |
 
 ### 知识升级清单（来自 STATE「纠正记录」）
 | 条目 | 目标文件 | 新增 / 合并 / 替换 / 不升级 |
