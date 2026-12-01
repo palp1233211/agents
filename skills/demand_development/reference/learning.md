@@ -40,5 +40,5 @@
 | 时机 | 读什么 |
 |------|-------|
 | 进入任一 Step | 本 skill `learned/{该步骤}.md`（存在时） |
-| Step 0、Step 1 | 共享知识库 business 索引 → 与本需求相关的业务域文件 |
+| Step 0、Step 1 | 共享知识库 `business/INDEX.md` → 与本需求相关的业务域文件 |
 | Step 2 写代码 | php-developer 被调用时自己读其 `learned/`；调用 code-reviewer 时附上其中与本次改动相关的条目 |
