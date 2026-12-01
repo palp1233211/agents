@@ -12,6 +12,10 @@ class ReminderTest(unittest.TestCase):
         for text in ("这里不对，应该取 parcel 表", "下次 SQL 别在循环里查", "记住：PH 不参与处罚"):
             self.assertIn("知识协议", learn_remind.reminder(text, "demand_development"), text)
 
+    def test_questioning_complaints_trigger(self):
+        for text in ("你为什么吧 doc下的sql文件加到git了", "谁让你提交这个文件的", "这个文件没让你加", "怎么又漏了"):
+            self.assertIn("知识协议", learn_remind.reminder(text, "demand_development"), text)
+
     def test_plain_business_facts_trigger(self):
         for text in ("这个数据在 parcel_info 表", "state 字段 3 表示已妥投",
                      "ard_status 对应派件状态", "is_del 的含义是软删除标记"):
