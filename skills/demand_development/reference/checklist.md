@@ -47,7 +47,7 @@ hook 会拒绝不在上表里的取值。
 | 0 | `reference/requirement-template.md` |
 | 1 | `reference/design-template.md`、`reference/git.md` |
 | 2（每个子步骤） | `reference/implementation-loop.md`；审查前再读 `reference/review-brief.md` |
-| 3 | `reference/test-template.md`、`reference/docker-containers.md`（php-testing 的文件由 test-template 指引） |
+| 3 | `reference/test-template.md`、`reference/docker-containers.md`、`workspace/docs/{需求号}-需求拆解.md`（php-testing 的文件由 test-template 指引） |
 | 4 | `reference/closing.md`（再按其中各部分读对应模板） |
 | 5 | `reference/knowledge-sync.md` |
 
@@ -57,10 +57,10 @@ hook 会拒绝不在上表里的取值。
 
 | Step | 通过条件（均需用户「通过」） |
 |------|------------|
-| 0 | 功能点完整、规则明确、疑问列出、给出是否走轻量模式的判定 |
+| 0 | 功能点完整、规则明细带需求依据、疑问列出、给出是否走轻量模式的判定；通过后拆解已落盘 `{需求号}-需求拆解.md` |
 | 1 | 方案可落地、影响面完整、自检清单填完、需求分支已建 |
 | 2 | 每子步骤：计划获通过（含审查档位）；实现符合 php-developer 规范；`php -l` 通过；按档位完成审查（轻档除外）且没有未修的「必须修」；「待你决定」进入 Step 3 前全部有结论；设计偏离已回写方案文档 |
-| 3 | 覆盖率 ≥ 80%、关键用例全过、php-testing 5 类自检完成、`{需求号}-测试报告.md` 已落盘 |
+| 3 | 覆盖率 ≥ 80%；需求覆盖矩阵完整（每个功能点有用例，标准模式含独立用例清单）；关键用例全过或剩余失败已列入「未解决的失败」并获确认；没有靠重跑、sleep、跳过变绿；「待你决定」已有结论；php-testing 5 类自检完成；`{需求号}-测试报告.md` 已落盘 |
 | 4 | `closing.md` 中适用的各部分文档已落盘（技术评审为飞书文档且通过 `tech-review-template.md` A5 校验；有上线动作时已建上线文档 `release-doc-template.md`）；STATE「纠正记录」里没有遗留的 `待升级` 项 |
 | 5 | 按改动类型完成同步，或给出跳过依据 |
 
