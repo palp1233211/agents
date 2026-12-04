@@ -46,7 +46,7 @@ hook 会拒绝不在上表里的取值。
 |------|----------|
 | 0 | `reference/requirement-template.md` |
 | 1 | `reference/design-template.md`、`reference/git.md` |
-| 2（每个子步骤） | `reference/implementation-loop.md` |
+| 2（每个子步骤） | `reference/implementation-loop.md`；审查前再读 `reference/review-brief.md` |
 | 3 | `reference/test-template.md`、`reference/docker-containers.md`（php-testing 的文件由 test-template 指引） |
 | 4 | `reference/closing.md`（再按其中各部分读对应模板） |
 | 5 | `reference/knowledge-sync.md` |
@@ -59,7 +59,7 @@ hook 会拒绝不在上表里的取值。
 |------|------------|
 | 0 | 功能点完整、规则明确、疑问列出、给出是否走轻量模式的判定 |
 | 1 | 方案可落地、影响面完整、自检清单填完、需求分支已建 |
-| 2 | 每子步骤：计划获通过；实现符合 php-developer 规范；code-reviewer 无未修复的 CRITICAL/HIGH；设计偏离已回写方案文档 |
+| 2 | 每子步骤：计划获通过（含审查档位）；实现符合 php-developer 规范；`php -l` 通过；按档位完成审查（轻档除外）且没有未修的「必须修」；「待你决定」进入 Step 3 前全部有结论；设计偏离已回写方案文档 |
 | 3 | 覆盖率 ≥ 80%、关键用例全过、php-testing 5 类自检完成、`{需求号}-测试报告.md` 已落盘 |
 | 4 | `closing.md` 中适用的各部分文档已落盘（技术评审为飞书文档且通过 `tech-review-template.md` A5 校验；有上线动作时已建上线文档 `release-doc-template.md`）；STATE「纠正记录」里没有遗留的 `待升级` 项 |
 | 5 | 按改动类型完成同步，或给出跳过依据 |
@@ -69,4 +69,4 @@ hook 会拒绝不在上表里的取值。
 ## 代码探索与 Agent
 
 - 读项目代码一律交给 `Explore` subagent，要求它返回「文件路径 + 行号 + 一句话描述」，不贴原始代码。`reference/` 下的模板仍在主上下文读。
-- Step 1 影响面分析可配合 `architect`；Step 2 实现调用 `php-developer` skill，Review 调用 `code-reviewer` agent；Step 3 测试执行可用 `e2e-runner`。
+- Step 1 影响面分析可配合 `architect`；Step 2 实现调用 `php-developer` skill，审查按档位调用 `code-reviewer` agent（深度档并行 2 个；涉及鉴权、用户输入、文件或 URL 处理时，不论档位另加 `security-reviewer`，且至少按标准档），规则见 `review-brief.md`；Step 3 测试执行可用 `e2e-runner`。

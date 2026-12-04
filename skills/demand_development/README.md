@@ -66,7 +66,8 @@ demand_development/
 │   ├── requirement-template.md    # Step 0 拆解 + 轻量模式简版方案
 │   ├── design-template.md         # Step 1 方案设计
 │   ├── git.md                     # 分支命名 / 创建流程
-│   ├── implementation-loop.md     # Step 2 子步骤节拍
+│   ├── implementation-loop.md     # Step 2 子步骤节拍（审查档位、复核、复审）
+│   ├── review-brief.md            # Step 2 审查说明书（项目规矩、分类、复核与复审模式）
 │   ├── test-template.md           # Step 3 测试入口
 │   ├── docker-containers.md       # 容器清单 / 执行命令
 │   ├── closing.md                 # Step 4 收尾入口
