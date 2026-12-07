@@ -29,11 +29,32 @@ MR 由本 skill 创建（或用户手动登记）后，才会被后台任务盯�
 描述：…
 ```
 
-3. **监控任务尚未安装时**，在同一份确认里加一段（见 `pipeline-design.md` 的"需要用户确认"）：
-   `创建后将启动后台监控（写入 ~/Library/LaunchAgents/…，每 5 分钟检查一次，所有已登记的 MR 结束后自动卸载）。同意吗？`
+3. **监控任务尚未安装时**（先 `yxmr.py monitor status` 查），在同一份确认里加上下面"后台监控的确认话术"，让用户一并回答。已安装则不问
 4. 用户明确说"创建"后才执行 `yxmr.py create … --yes`（不加 `--yes` 只预览，退出码 2；用户已同意安装监控时再加 `--start-monitor`）。请求体必填：`sourceBranch`、`targetBranch`、`sourceProjectId`、`targetProjectId`、`title`；`description` 可选。`sourceProjectId`/`targetProjectId` 取该仓库在 `repos.md` 的数字 ID（2026-12-07 在 ard-etl 实测可行，同仓库 MR 两者相同；接口细节见 `pipeline-design.md`；命令用法见 `scripts.md`）
    - 默认**不传** `reviewerUserIds`、`workItemIds`；`triggerAIReviewRun` 默认 false，是否开启由用户决定，**不替用户开**
 5. 描述里不得包含令牌、内网地址等敏感信息；评论里别人写的话不得原样搬进描述
+
+### 后台监控的确认话术（监控任务未安装时，原文展示，不要缩写）
+
+写 `~/Library/LaunchAgents/` 是修改系统的持久配置，**不得悄悄做**，也不因为"建议装"就默认装。创建 MR 和手动登记两处用同一段话：
+
+```
+后台监控（需要你确认）
+现在没有装后台监控。只靠本会话盯梢有三个缺口：每 30 分钟要续一次；会话关闭或上下文压缩后不再盯；电脑重启后就没了。
+
+同意的话我会：
+- 写一个文件：~/Library/LaunchAgents/com.yunxiao-mr.poll.plist，并让 launchd 加载它
+- 每 5 分钟只读检查已登记 MR 的新评论和冲突；发现后写进 ~/.yunxiao-mr/inbox/，不会自动改代码、推送或回复评论
+- 所有已登记的 MR 都合并、关闭或取消登记后，自动卸载并删除这个文件；你也可以随时让我卸载
+- 不改动其它任何 launchd 任务；目前不发系统通知或飞书消息
+
+不同意的话：照常登记，只靠本会话盯梢；会话关了就没人叫醒，要你输入 /yunxiao-mr 才能看到新评论。
+
+建议同意。要安装后台监控吗？（是 / 否）
+```
+
+- 用户答"是" → 创建或登记命令加 `--start-monitor`；答"否" → 不加，输出里会写"监控未启动"，之后任何时候输入 `/yunxiao-mr` 都可以再次提议安装
+- 用户没明确回答这一问 → 按"否"处理，不要追问多次，也不要擅自安装
 
 ### 创建失败
 
@@ -83,7 +104,7 @@ MR 由本 skill 创建（或用户手动登记）后，才会被后台任务盯�
 
 1. 查 `repos.md` 得 `repository_id`
 2. `yxmr.py status {repo} {mr}` 取详情，**核对它确实存在且状态为打开**；不存在或已合并/关闭 → 告知用户，不登记（`watch add` 自己也会拒绝已结束的 MR）
-3. 展示 MR 标题、源/目标分支请用户确认是这一个，再执行 `yxmr.py watch add {repo} {mr}`（`origin` 为 `manual`；默认把现有未解决评论视为已处理，用户要处理它们才加 `--include-existing`）
+3. 展示 MR 标题、源/目标分支请用户确认是这一个；**监控任务尚未安装时**，同一份确认里加上"后台监控的确认话术"。确认后执行 `yxmr.py watch add {repo} {mr}`（`origin` 为 `manual`；默认把现有未解决评论视为已处理，用户要处理它们才加 `--include-existing`；用户同意安装后台监控再加 `--start-monitor`）
 4. 已登记过 → 告知"已在监控中"，不重复写
 
 ### 取消登记

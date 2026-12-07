@@ -63,10 +63,7 @@ plist 要点：`Label` 为 `com.yunxiao-mr.poll`；`ProgramArguments` 用 `poll.
 
 写入 `~/Library/LaunchAgents/` 是修改系统的持久配置，**不得悄悄做**。并入创建 MR / 手动登记的确认里，仅在任务**尚未安装**时才问：
 
-```
-创建后将启动后台监控（写入 ~/Library/LaunchAgents/com.yunxiao-mr.poll.plist，
-每 5 分钟检查一次，所有已登记的 MR 结束后自动卸载）。同意吗？
-```
+确认话术的完整原文见 `watch-and-create.md` 的"后台监控的确认话术"（要点：写哪个文件、做什么、何时自动卸载、不同意会怎样，并写明"建议同意"）。
 
 用户不同意 → MR 照常创建并登记，但**明确告知"监控未启动"**；下次 `/yunxiao-mr` 列清单时在顶部再次提示，并提供一键启动。
 
