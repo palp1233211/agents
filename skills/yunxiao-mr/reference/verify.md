@@ -24,7 +24,14 @@
 python3 scripts/yxmr.py verify-env {repo} {mr}
 ```
 
-它检查 Docker 是否在跑、有没有该项目的容器（多个候选时不替用户选）、容器是否 Up、项目目录在容器里是否可见，可见时给出容器内路径。运行测试前仍要按 docker-containers.md 的"前置检查清单"确认 `country_code` 和数据库配置。
+它检查 Docker 是否在跑、有没有该项目的容器（多个候选时不替用户选）、容器是否 Up、项目目录在容器里是否可见，可见时给出容器内路径。运行测试前仍要按 docker-containers.md 的"前置检查清单"确认 `country_code` 和数据库配置。**检查 `.env` 时不要 `cat` 整个文件**（会把数据库密码打进对话），只取需要的键，例如：
+
+```bash
+docker exec {容器} grep -E '^country_code=|^runtime=' /mnt/www/.env
+docker exec {容器} grep -E '_host=' /mnt/www/.env | sort -u   # 只看库地址，不看账号密码
+```
+
+数据库地址指向的不是测试环境（或看不出来）→ 碰数据库的测试停下问用户；纯函数的单元测试不连库可以继续。
 
 本 skill 直接在 `~/sites/{repo}` 里改（不用 worktree，见 `safety.md` 第三节），这个目录就是容器挂载的目录，所以**改完就能在容器里验证**，不需要切换或复制。前提是已经按 `workdir` 命令核对过当前分支就是 MR 的源分支。
 
