@@ -12,7 +12,7 @@
 定时任务（launchd 定时触发，一个任务管所有 MR）
    ↓ 每次触发：逐个检查已登记的 MR：状态、冲突、未解决评论
    ↓ 与 state/ 里上次的结果比较
-有需要处理的变化 → 写 inbox/{repo}-{mr}.md →（可选）飞书提醒你
+有需要处理的变化 → 写 inbox/{repo}-{mr}.md →（会话盯梢时直接叫醒会话；提醒功能未实现，见文末"可选"）
    ↓
 你在客户端输入 /yunxiao-mr 处理（SKILL.md）
 MR 合并/关闭 → 清理登记（watch-and-create.md）
@@ -96,7 +96,7 @@ plist 要点：`Label` 为 `com.yunxiao-mr.poll`；`ProgramArguments` 用 `poll.
    - 已处理评论又有新动静 → 从 `handled_comments` 里移除，重新算待处理。判断依据：`last_edit_time` 比记录的更新，或回复数（根评论的 `child_comments_list` 长度）比记录的多（实测：回复挂在根评论的 `child_comments_list` 里，列表接口只返回根评论；**回复也会被详情的评论计数算进去**，所以自己回复后计数会变，必须靠 `mark_handled` 记新基线）
 4. **比较**：与 `state/{repo}-{mr}.json` 里记录的"上次已通知的指纹"对比
    - 没有待处理项（无待处理评论、无冲突）→ 删除该 MR 的收件箱文件（如有，**且该 MR 未被认领**），更新 state
-   - 有待处理项且指纹变了 → 写/更新 `inbox/{repo}-{mr}.md`，更新 state，发飞书提醒（可选）
+   - 有待处理项且指纹变了 → 写/更新 `inbox/{repo}-{mr}.md`，更新 state（飞书提醒未实现）
    - 有待处理项但指纹没变 → 什么都不做（不重复提醒）
 5. **被认领的 MR 只更新 state**：该 MR 存在 `claimed/{repo}-{mr}.json` 时，**不新建、不覆盖、不删除**收件箱文件，也不提醒，只刷新 state 里的观察值。收件箱文件在认领期间只由持有会话修改。认领释放后下一轮才正常比较
 
@@ -126,11 +126,11 @@ plist 要点：`Label` 为 `com.yunxiao-mr.poll`；`ProgramArguments` 用 `poll.
 
 ### 健康与失败
 
-- 连续 3 次取不到数据（网络、令牌失效、接口变更）→ 写 `state/poller-health.json`，并飞书提醒一次"监控异常：{原因}"，之后不重复刷屏，恢复后提醒一次
+- 连续 3 次取不到数据（网络、令牌失效、接口变更）→ 写 `state/poller-health.json`，（飞书提醒未实现；异常通过 `monitor status` 和 `/yunxiao-mr` 清单顶部的警告看到）
 - 令牌返回未授权 → 明确提示"令牌失效，请重新配置"，**不尝试从别处找令牌**
 - 绝不静默吞错：解析失败、字段缺失都要落日志（`~/.yunxiao-mr/state/poller.log`，定期轮转）
 
-### 提醒（可选）
+### 提醒（可选，**未实现**，2026-12-07 用户决定先停）
 
 有新的待处理 MR 时，用**你自己的飞书身份**发一条消息给自己："fbi!968 有 2 条评论待处理，在客户端输入 /yunxiao-mr"。不监听任何群，不需要机器人加入任何群。
 
@@ -244,6 +244,7 @@ YUNXIAO_API_BASE=<接口域名，待确认是中心站还是自托管>
 - **真实 Docker 验证（2026-12-07，用户已启动 Docker）**：`verify-env ard-etl 1337` 通过（容器 `ard-etl` Up，`~/sites/ard-etl` → `/mnt/www`）；容器内 `php -l` 能用（PHP 7.2.34），`vendor/bin/phpunit`（8.5.53）能跑 `tests/Unit/ExampleTest.php`（7 个通过）。1 级的"语法检查 + 现有单元测试"路径可行。**注意**：容器 `.env` 是 `country_code=ph`，数据库指向远程 RDS，所以碰数据库的集成测试跑之前必须先让用户确认库是不是测试环境；**还没跑过真实的"改 PHP → 补用例 → 对照验证 → 推送"**
 - **2 级改动端到端演练（2026-12-07，ard-etl!1337）**：监控叫醒会话 → 认领 → 方案 → 用户同意并同意切分支 → 移除旧 worktree、切到源分支 → 先写测试（无实现时 14 个全失败）→ 实现 → 容器内 14/14 与 ExampleTest 7/7 通过 → 推送 `ef368c7e` → 回复并解决 → `mark-handled` → `release`。**发现**：ard-etl 的 `.gitignore` 有 `tests/*`，`git add` 拒绝测试文件；已在 `verify.md` 补"出方案前先 `check-ignore`"。用户选只提交实现类，回复里如实写了测试未入库
 - **行内评论回复（2026-12-07，ard-etl!1338，已关闭）**：行内评论创建：`POST …/comments`，`comment_type: INLINE_COMMENT` + `file_path`、`line_number`、`from_patchset_biz_id`（MERGE_TARGET 版本）、`to_patchset_biz_id`（MERGE_SOURCE 版本）、`patchset_biz_id`（同 to）→ 200，响应带 `filePath`/`line_number`，`comments` 命令能显示"文件 第 N 行"。回复：复制父评论的 `filePath`→`file_path`、`line_number`、`from/to_patchset_biz_id`，类型 `INLINE_COMMENT`，加 `parent_comment_biz_id` → 200，子评论的 `comment_type/filePath/line_number` 和根评论一致，`--resolve` 同样只作用于根评论并成功。**评论过期后回复（ard-etl!1339，已关闭）**：在版本1上留行内评论，再推送一个提交生成版本2，然后用同样的做法（复制父评论的文件、行号和版本1的 from/to_patchset）回复并 `--resolve` → 全部 200，回复仍挂在原文件原行，根评论解决成功。**观察**：此时评论的 `related_patchset` 仍是版本1，`out_dated` 仍为 false（改的恰好是那一行，云效没有标过期，原因不明，可能是异步更新）。所以回复**不需要**改用最新版本号，沿用父评论的即可；`out_dated: true` 的情形没遇到过，没测
+- **容器按挂载查找（2026-12-07，复查发现）**：原来按容器名匹配，但 fbi 的容器叫 `mybi`、ard-api 叫 `myapisvc`、report 叫 `report-php85`，这三个仓库会被误报"没有容器"。改为一次 `docker inspect` 取所有容器的挂载，找挂载了项目目录的；hbi 确实没有容器挂载。已对 7 个仓库逐个跑过 `verify-env`（只有 ard-etl 当时在运行，其余报"容器未运行"）。**除 ard-etl 外，其它仓库的"在容器里跑测试"路径都没真正跑过**（phpunit 位置、国家配置可能不同）
 - **未测**：评论翻页、`triggerAIReviewRun`、关闭/合并 MR 后的状态检测
 
 已验证（2026-12-07）：用户身份可读取飞书群历史消息（含机器人消息）；群内 AI 审查消息格式已获取。但本方案已不依赖飞书群。
@@ -268,6 +269,7 @@ YUNXIAO_API_BASE=<接口域名，待确认是中心站还是自托管>
 - [x] 已软链到 `~/.claude/skills/yunxiao-mr`（2026-12-07）；新会话里 `/yunxiao-mr` 才会出现在技能列表
 - [x] 会话盯梢（`wait` + Monitor）叫醒已在测试 MR 上验证
 - [ ] 手动 B：用 `SendMessage` 把收件箱条目转给创建它的会话，验证对方是否自动开始处理（需要第二个会话配合，且要用户同意发消息）
-- [ ] 端到端演练：在测试 MR 上让会话真的读收件箱、出方案、改代码、推送、回复（目前只演练了脚本层）
-- [ ] 补测：评论翻页（行内评论回复及评论落后一个版本后的回复已测）、`start_session` 开新会话、关闭 MR 后的检测
+- [x] 端到端演练：测试 MR 上完整走过 盯梢叫醒 → 认领 → 方案 → 切分支 → 改代码 → 容器验证 → 推送 → 回复解决 → 收尾（ard-etl!1337，含 2 级改动）；行内评论回复（!1338、!1339）
+- [x] 关闭 MR 后的检测（盯梢自动结束、卸载监控）已在 1337 / 1338 / 1339 上观察到
+- [ ] 补测：评论翻页（>1 页）、`start_session` 开新会话、`out_dated: true` 的评论回复
 - [ ] 可选：飞书/系统通知（目前只写收件箱和日志，没有主动提醒）

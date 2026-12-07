@@ -24,7 +24,7 @@
 python3 scripts/yxmr.py verify-env {repo} {mr}
 ```
 
-它检查 Docker 是否在跑、有没有该项目的容器（多个候选时不替用户选）、容器是否 Up、项目目录在容器里是否可见，可见时给出容器内路径。运行测试前仍要按 docker-containers.md 的"前置检查清单"确认 `country_code` 和数据库配置。**检查 `.env` 时不要 `cat` 整个文件**（会把数据库密码打进对话），只取需要的键，例如：
+它检查 Docker 是否在跑、**哪个容器挂载了项目目录**（按挂载找，不按名字，因为容器名常和仓库名不同：fbi→`mybi`、ard-api→`myapisvc`、report→`report-php85`；多个候选时不替用户选；没有容器挂载该目录，如 hbi，就如实报告验证不了）、容器是否 Up、项目目录在容器里是否可见，可见时给出容器内路径。运行测试前仍要按 docker-containers.md 的"前置检查清单"确认 `country_code` 和数据库配置。**检查 `.env` 时不要 `cat` 整个文件**（会把数据库密码打进对话），只取需要的键，例如：
 
 ```bash
 docker exec {容器} grep -E '^country_code=|^runtime=' /mnt/www/.env
