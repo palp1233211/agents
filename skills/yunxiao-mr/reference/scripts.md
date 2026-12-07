@@ -41,7 +41,7 @@ python3 ~/.claude/skills/yunxiao-mr/scripts/yxmr.py <命令> [参数]
 | `claim {repo} {mr} --session-id ID` | 认领，输出认领码（**要在对话里说出来**），并记下本会话 ID 供 Step 0 判断。已被认领则拒绝；同仓库的其它 MR 也被认领时会输出警告（共用一个项目目录，不能同时改） |
 | `claim {repo} {mr} --takeover` | 用户明确说"接管"后才用，旧认领码作废 |
 | `claim-update {repo} {mr} --token T [--stage S] [--push-count N] [--note X]` | 更新阶段（`proposing`/`awaiting_approval`/`executing`/`blocked`）和推送次数 |
-| `reply {repo} {mr} --to {评论ID} --text X \| --text-file F [--resolve]` | 回复评论；`--resolve` 同时把**根评论**标记已解决。目前只支持全局评论（行内评论的回复字段没验证过，会拒绝） |
+| `reply {repo} {mr} --to {评论ID} --text X \| --text-file F [--resolve]` | 回复评论；`--resolve` 同时把**根评论**标记已解决。全局和行内评论都支持（行内评论的文件、行号、对比版本从父评论原样复制；父评论缺这些字段时拒绝） |
 | `resolve {repo} {mr} --id {根评论ID}` | 只标记已解决。只能传根评论；评论原文原样回传，不会被改动 |
 | `mark-handled {repo} {mr} --all \| --ids a,b` | **释放认领前必须调**：记录已处理的评论（含用户选"不改"的）并写新基线 |
 | `release {repo} {mr} --token T [--note X]` | 释放认领，收件箱文件移入 `done/`。没调过 `mark-handled` 会拒绝 |

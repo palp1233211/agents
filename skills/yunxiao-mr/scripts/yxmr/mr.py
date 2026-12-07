@@ -66,14 +66,23 @@ def create(client: Client, repository_id: str, source: str, target: str, title: 
 
 
 def reply(client: Client, repository_id: str, mr: int, parent: Comment, text: str) -> Dict[str, Any]:
-    """回复全局评论。行内评论的回复字段没验证过，直接拒绝。"""
-    if parent.comment_type != "GLOBAL_COMMENT":
-        raise ValueError("目前只验证过全局评论的回复；行内评论请先手动处理或补测接口。")
+    """回复评论（全局或行内）。行内评论的文件、行号、对比版本从父评论原样复制。"""
+    if parent.comment_type not in ("GLOBAL_COMMENT", "INLINE_COMMENT"):
+        raise ValueError(f"不认识的评论类型 {parent.comment_type!r}，不回复。")
     if not parent.patchset_id:
         raise ValueError("父评论缺少 patchset 信息，无法回复。")
-    body = {"comment_type": "GLOBAL_COMMENT", "content": text, "draft": False,
+    body = {"comment_type": parent.comment_type, "content": text, "draft": False,
             "patchset_biz_id": parent.patchset_id, "resolved": False,
             "parent_comment_biz_id": parent.id}
+    if parent.comment_type == "INLINE_COMMENT":
+        missing = [n for n, v in (("文件", parent.file_path), ("行号", parent.line_number),
+                                  ("from_patchset", parent.from_patchset_id),
+                                  ("to_patchset", parent.to_patchset_id)) if not v]
+        if missing:
+            raise ValueError(f"行内评论缺少{'、'.join(missing)}，无法回复。")
+        body.update({"file_path": parent.file_path, "line_number": parent.line_number,
+                     "from_patchset_biz_id": parent.from_patchset_id,
+                     "to_patchset_biz_id": parent.to_patchset_id})
     return client.post(client.mr_path(repository_id, mr, "comments"), body).data
 
 

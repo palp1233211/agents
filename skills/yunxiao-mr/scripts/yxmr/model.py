@@ -27,6 +27,10 @@ class Comment:
     patchset_id: str
     is_root: bool
     author_id: str = ""      # 云效 userId，用来识别"MR 创建者本人"的评论
+    file_path: str = ""      # 行内评论所在文件（全局评论为空）
+    line_number: int = 0
+    from_patchset_id: str = ""   # 行内评论的对比起点/终点版本，回复时要原样带上
+    to_patchset_id: str = ""
 
 
 def parse_comment(d: Dict[str, Any]) -> Comment:
@@ -54,6 +58,10 @@ def parse_comment(d: Dict[str, Any]) -> Comment:
         patchset_id=(d.get("related_patchset") or {}).get("patchSetBizId") or "",
         is_root=not d.get("parent_comment_biz_id"),
         author_id=str(author.get("userId") or ""),
+        file_path=str(file_path or ""),
+        line_number=int(line or 0),
+        from_patchset_id=str(d.get("from_patchset_biz_id") or ""),
+        to_patchset_id=str(d.get("to_patchset_biz_id") or ""),
     )
 
 

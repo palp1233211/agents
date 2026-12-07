@@ -193,9 +193,28 @@ class MrOpsTest(FlowBase):
         with self.assertRaises(ValueError):
             mrops.resolve(self.client, RID, 7, child)
 
-    def test_inline_reply_refused(self):
+    def _inline(self, **extra):
         cid = self.server.add_comment()
-        self.server.comments[0]["comment_type"] = "INLINE_COMMENT"
+        self.server.comments[0].update({"comment_type": "INLINE_COMMENT", "filePath": "a.php", "line_number": 12,
+                                        "from_patchset_biz_id": "tgt1", "to_patchset_biz_id": "ps1", **extra})
+        return cid
+
+    def test_inline_reply_copies_file_line_and_patchsets_from_parent(self):
+        cid = self._inline()
+        mrops.reply(self.client, RID, 7, mrops.get_comment(self.client, RID, 7, cid), "好的")
+        body = [c for c in self.server.calls if c[0] == "POST" and c[1].endswith("/comments")][0][2]
+        self.assertEqual((body["comment_type"], body["file_path"], body["line_number"]), ("INLINE_COMMENT", "a.php", 12))
+        self.assertEqual((body["from_patchset_biz_id"], body["to_patchset_biz_id"]), ("tgt1", "ps1"))
+
+    def test_inline_reply_refused_when_parent_lacks_location_fields(self):
+        cid = self._inline(from_patchset_biz_id="")
+        with self.assertRaises(ValueError) as ctx:
+            mrops.reply(self.client, RID, 7, mrops.get_comment(self.client, RID, 7, cid), "x")
+        self.assertIn("from_patchset", str(ctx.exception))
+
+    def test_unknown_comment_type_refused(self):
+        cid = self.server.add_comment()
+        self.server.comments[0]["comment_type"] = "SOMETHING_NEW"
         with self.assertRaises(ValueError):
             mrops.reply(self.client, RID, 7, mrops.get_comment(self.client, RID, 7, cid), "x")
 

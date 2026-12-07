@@ -179,7 +179,7 @@ YUNXIAO_API_BASE=<接口域名，待确认是中心站还是自托管>
 
 - **评论接口的字段名风格不统一**：请求里 `file_path`、响应里 `filePath`；响应里 `comment_biz_id` 在示例里有、在字段表里漏了；`child_comments_list` 在两页文档里类型不一致（字符串数组 vs 对象数组）。写脚本时按**真实返回**为准，不要照文档字段表写死解析
 - **评论列表有分页响应头**（实测返回 `x-total`、`x-next-page`），但每页条数默认值和大于一页时的行为没测过（测过的 MR 评论都只有 1~2 条）。**坑：只有 1 条结果时 `x-next-page` 也返回 1（不是空），不能靠它判断有没有下一页**，脚本按 `x-total` 和 `x-per-page` 算；请求带 `page`/`perPage` 参数，服务端接受（不报错），但是否真的按它分页没验证
-- **回复评论的必填项比想象的多**（`comment_type`、`content`、`draft`、`patchset_biz_id`、`resolved`、`parent_comment_biz_id` 都要带）。全局评论的回复已实测通过，`patchset_biz_id` 用父评论 `related_patchset.patchSetBizId` 即可；行内评论的回复（`file_path`、`line_number` 等）未测
+- **回复评论的必填项比想象的多**（`comment_type`、`content`、`draft`、`patchset_biz_id`、`resolved`、`parent_comment_biz_id` 都要带）。全局评论的回复已实测通过，`patchset_biz_id` 用父评论 `related_patchset.patchSetBizId` 即可；行内评论的回复（`file_path`、`line_number`、`from/to_patchset_biz_id` 从父评论复制）已实测通过（见"行内评论回复"）
 - **改解决状态的坑**：`PUT` 必须带 `content`，且只能对根评论操作（见上方接口表）。回复本身不能单独解决
 - **没有"评论更新时间"或"回复数"字段**：只能用 `last_edit_time`（评论被改过）和回复列表（`child_comments_list` 或 `parent_comment_biz_id` 指向它的评论）判断是否有新动静
 - **AI 审查评论用一个真人账号发出，无法按账号区分**：实测 fbi 里 AI 审查留的是全局评论，作者是某位同事的 RAM 账号（`author.name` 显示为该同事姓名），和他本人手写的评论没有区别。只能按**内容特征**识别（如以 `## 🔴` 等固定标题开头、篇幅很长），这是启发式，会误判，不要据此自动忽略任何评论
@@ -201,7 +201,7 @@ YUNXIAO_API_BASE=<接口域名，待确认是中心站还是自托管>
 | 5 | 创建 MR：路径、必填字段已查官方文档；`sourceProjectId`/`targetProjectId` 是否等于仓库数字 ID；`triggerAIReviewRun` 是否会触发群里那套 AI 审查 | 在测试仓库用测试分支试一次（**需用户同意**，会在云效产生真实 MR） | **已测**：ard-etl `master`→`feature/20261210/trunk` 创建成功（HTTP 200，`localId` 1336），两个 ProjectId 均取仓库数字 ID。未传 `triggerAIReviewRun`；创建后约几分钟内群里未出现 AI 审查消息（不能说明该参数的作用，未测） |
 | 6 | 按分支查已有打开 MR：无直接接口，用列表接口 `state=opened` + 本地过滤；分页是否会漏 | 对 MR 较多的仓库（如 fbi）试一次 | **部分通过**：`state=opened` 能用，fbi 当前只有 1 个，不会遇到分页；`merged` 有 2867 条，**绝不能全量翻**，只按 `opened` 查 |
 | 7a | 评论列表：不传 `comment_type` 是否返回全部；`resolved`/`state` 过滤是否生效；评论很多时是否被截断 | 对一个评论多的 MR 逐项试 | **部分通过**：空体 `{}` 与带 `resolved:false,state:OPENED` 都返回 200 且结果一致；样本里只有全局评论，**行内评论、大于一页、回复嵌套都没遇到** |
-| 7b | 回复评论：全局评论和行内评论的回复各需要哪些字段；`resolved:true` 能否在创建时直接解决 | 在测试 MR 上各回复一次（**需用户同意**，会产生真实评论） | **全局评论通过**（见"实测记录·回复与解决"）；行内评论回复未测；"创建时直接解决"未测（统一走创建后再 PUT 根评论） |
+| 7b | 回复评论：全局评论和行内评论的回复各需要哪些字段；`resolved:true` 能否在创建时直接解决 | 在测试 MR 上各回复一次（**需用户同意**，会产生真实评论） | **全局评论通过**（见"实测记录·回复与解决"）；**行内评论通过**（2026-12-07，ard-etl!1338，见下）；"创建时直接解决"未测（统一走创建后再 PUT 根评论） |
 | 7c | AI 审查服务留评论的账号特征，以及它"关闭评论"（反馈分析）后字段如何变化 | 取一个被 AI 审查过、又被反驳的 MR 的评论 | **账号特征已测**：用真人 RAM 账号发，无法按账号区分；"关闭评论"后字段变化未测 |
 | 8 | `launchd` 定时任务在锁屏、睡眠后的表现 | 装好后观察一天的日志 | **部分通过**：加载后 `RunAtLoad` 立即跑一轮，之后每 60 秒触发一次（`runs` 计数递增，退出码 0）；锁屏、睡眠后的表现没测 |
 | 8a | 在本 skill 的执行环境里能否成功 `launchctl bootstrap` / `bootout`（沙箱、权限） | 用一个无害的测试 plist 试装试卸 | **通过**：在本会话环境里 `launchctl bootstrap` / `print` / `bootout` 都能成功 |
@@ -243,7 +243,8 @@ YUNXIAO_API_BASE=<接口域名，待确认是中心站还是自托管>
 - **去掉 worktree（2026-12-07，用户指示）**：改为直接在 `~/sites/{repo}` 的当前分支上改；当前分支不是 MR 源分支时提醒用户、问可不可以切，同意才切。新增只读命令 `workdir`（10 个单元测试，用真实临时 git 仓库）。好处是容器直接看得到改动、不缺 `app/vendor`/`.env`，上面"验证步骤的缺口"里的容器不可见问题随之消失（旧的 A/B/C 方案改为"环境问题时用户选"）。代价是改动期间占用用户的工作目录，同一仓库两个 MR 不能同时处理。旧的 `~/.yunxiao-mr/worktrees/ard-etl-1337` 目录仍在磁盘上，未删
 - **真实 Docker 验证（2026-12-07，用户已启动 Docker）**：`verify-env ard-etl 1337` 通过（容器 `ard-etl` Up，`~/sites/ard-etl` → `/mnt/www`）；容器内 `php -l` 能用（PHP 7.2.34），`vendor/bin/phpunit`（8.5.53）能跑 `tests/Unit/ExampleTest.php`（7 个通过）。1 级的"语法检查 + 现有单元测试"路径可行。**注意**：容器 `.env` 是 `country_code=ph`，数据库指向远程 RDS，所以碰数据库的集成测试跑之前必须先让用户确认库是不是测试环境；**还没跑过真实的"改 PHP → 补用例 → 对照验证 → 推送"**
 - **2 级改动端到端演练（2026-12-07，ard-etl!1337）**：监控叫醒会话 → 认领 → 方案 → 用户同意并同意切分支 → 移除旧 worktree、切到源分支 → 先写测试（无实现时 14 个全失败）→ 实现 → 容器内 14/14 与 ExampleTest 7/7 通过 → 推送 `ef368c7e` → 回复并解决 → `mark-handled` → `release`。**发现**：ard-etl 的 `.gitignore` 有 `tests/*`，`git add` 拒绝测试文件；已在 `verify.md` 补"出方案前先 `check-ignore`"。用户选只提交实现类，回复里如实写了测试未入库
-- **未测**：行内评论及其回复、评论翻页、`triggerAIReviewRun`、关闭/合并 MR 后的状态检测
+- **行内评论回复（2026-12-07，ard-etl!1338，已关闭）**：行内评论创建：`POST …/comments`，`comment_type: INLINE_COMMENT` + `file_path`、`line_number`、`from_patchset_biz_id`（MERGE_TARGET 版本）、`to_patchset_biz_id`（MERGE_SOURCE 版本）、`patchset_biz_id`（同 to）→ 200，响应带 `filePath`/`line_number`，`comments` 命令能显示"文件 第 N 行"。回复：复制父评论的 `filePath`→`file_path`、`line_number`、`from/to_patchset_biz_id`，类型 `INLINE_COMMENT`，加 `parent_comment_biz_id` → 200，子评论的 `comment_type/filePath/line_number` 和根评论一致，`--resolve` 同样只作用于根评论并成功。**评论过期后回复（ard-etl!1339，已关闭）**：在版本1上留行内评论，再推送一个提交生成版本2，然后用同样的做法（复制父评论的文件、行号和版本1的 from/to_patchset）回复并 `--resolve` → 全部 200，回复仍挂在原文件原行，根评论解决成功。**观察**：此时评论的 `related_patchset` 仍是版本1，`out_dated` 仍为 false（改的恰好是那一行，云效没有标过期，原因不明，可能是异步更新）。所以回复**不需要**改用最新版本号，沿用父评论的即可；`out_dated: true` 的情形没遇到过，没测
+- **未测**：评论翻页、`triggerAIReviewRun`、关闭/合并 MR 后的状态检测
 
 已验证（2026-12-07）：用户身份可读取飞书群历史消息（含机器人消息）；群内 AI 审查消息格式已获取。但本方案已不依赖飞书群。
 
@@ -268,5 +269,5 @@ YUNXIAO_API_BASE=<接口域名，待确认是中心站还是自托管>
 - [x] 会话盯梢（`wait` + Monitor）叫醒已在测试 MR 上验证
 - [ ] 手动 B：用 `SendMessage` 把收件箱条目转给创建它的会话，验证对方是否自动开始处理（需要第二个会话配合，且要用户同意发消息）
 - [ ] 端到端演练：在测试 MR 上让会话真的读收件箱、出方案、改代码、推送、回复（目前只演练了脚本层）
-- [ ] 补测：行内评论及其回复、评论翻页、`start_session` 开新会话、关闭 MR 后的检测
+- [ ] 补测：评论翻页（行内评论回复及评论落后一个版本后的回复已测）、`start_session` 开新会话、关闭 MR 后的检测
 - [ ] 可选：飞书/系统通知（目前只写收件箱和日志，没有主动提醒）
