@@ -15,7 +15,7 @@ python3 ~/.claude/skills/yunxiao-mr/scripts/yxmr.py <命令> [参数]
 | 命令 | 作用 |
 |------|------|
 | `status {repo} {mr} [--json]` | 状态、冲突、落后/领先、未解决评论数、源分支最新提交、MR 地址 |
-| `comments {repo} {mr} [--all] [--json]` | 未解决评论（`--all` 含已解决）。正文已归一化为纯文本，带 `comment_biz_id`、作者、位置、回复数 |
+| `comments {repo} {mr} [--all] [--json]` | 未解决评论（`--all` 含已解决）。正文已归一化为纯文本，带 `comment_biz_id`、作者（是 MR 创建者本人会标"（MR 创建者本人）"）、位置、回复数 |
 | `find {repo} [--source B] [--target B]` | 列仓库**打开的** MR，本地按分支过滤（接口没有分支过滤；不会去查已合并的） |
 | `wait {repo} {mr} [--interval 60]` | **盯单个 MR**，给会话的 Monitor 工具用。有新事项才输出一行（只含编号和数量，**不含评论正文**），MR 结束或取消登记时输出结束行并退出；令牌失效输出 ERROR 并退出码 1。也会写收件箱，和定时任务共用同一把锁，认领期间只更新观察值。启动信息走 stderr，不触发通知 |
 | `workdir {repo} {mr}` | 核对项目目录 `~/sites/{repo}` 当前分支是不是 MR 的源分支（只 `git fetch`，**不切分支、不 pull、不 stash**）；同时报告落后/领先、已跟踪文件的未提交改动。分支不对、本地落后、有未推送提交、分叉时退出码 2 并说明"要先问用户" |
@@ -38,7 +38,7 @@ python3 ~/.claude/skills/yunxiao-mr/scripts/yxmr.py <命令> [参数]
 
 | 命令 | 作用 |
 |------|------|
-| `claim {repo} {mr} --session-id ID` | 认领，输出认领码（**要在对话里说出来**），并记下本会话 ID 供 Step 0 判断。已被认领则拒绝 |
+| `claim {repo} {mr} --session-id ID` | 认领，输出认领码（**要在对话里说出来**），并记下本会话 ID 供 Step 0 判断。已被认领则拒绝；同仓库的其它 MR 也被认领时会输出警告（共用一个项目目录，不能同时改） |
 | `claim {repo} {mr} --takeover` | 用户明确说"接管"后才用，旧认领码作废 |
 | `claim-update {repo} {mr} --token T [--stage S] [--push-count N] [--note X]` | 更新阶段（`proposing`/`awaiting_approval`/`executing`/`blocked`）和推送次数 |
 | `reply {repo} {mr} --to {评论ID} --text X \| --text-file F [--resolve]` | 回复评论；`--resolve` 同时把**根评论**标记已解决。目前只支持全局评论（行内评论的回复字段没验证过，会拒绝） |

@@ -21,12 +21,17 @@ class ConfigError(Exception):
 class Repo:
     name: str
     repository_id: str
+    local_path: str = ""      # repos.md 里的"本地目录"列，如 ~/sites/fbi
 
     @property
     def local_dir(self) -> Path:
-        """项目本地目录，默认 ~/sites/{name}；环境变量 YUNXIAO_MR_SITES 可改根目录（测试用）。"""
+        """项目本地目录。优先级：环境变量 YUNXIAO_MR_SITES（测试用，根目录）> repos.md 的本地目录列 > ~/sites/{name}。"""
         root = os.environ.get("YUNXIAO_MR_SITES")
-        return (Path(root) if root else Path.home() / "sites") / self.name
+        if root:
+            return Path(root) / self.name
+        if self.local_path:
+            return Path(os.path.expanduser(self.local_path))
+        return Path.home() / "sites" / self.name
 
 
 @dataclass(frozen=True)
@@ -74,7 +79,8 @@ def load_credentials(path: Path = None) -> Credentials:
     return Credentials(token=token, api_base=values.get("YUNXIAO_API_BASE") or DEFAULT_API_BASE)
 
 
-_REPO_ROW = re.compile(r"^\|\s*([A-Za-z0-9_.-]+)\s*\|\s*(\d+)\s*\|")
+_REPO_ROW = re.compile(r"^\|\s*([A-Za-z0-9_.-]+)\s*\|\s*(\d+)\s*\|(.*)$")
+_LOCAL_DIR = re.compile(r"`(~?/[^`]+)`")
 _ORG_ROW = re.compile(r"organizationId\s*\|\s*`([0-9a-f]+)`")
 
 
@@ -85,7 +91,10 @@ def load_repos(doc: Path = None) -> Dict[str, Repo]:
     for line in doc.read_text(encoding="utf-8").splitlines():
         m = _REPO_ROW.match(line)
         if m:
-            repos[m.group(1)] = Repo(name=m.group(1), repository_id=m.group(2))
+            # 行里第一个以 ~/ 或 / 开头的反引号路径就是本地目录（云效全路径不以 / 开头，不会误匹配）
+            path = _LOCAL_DIR.search(m.group(3))
+            repos[m.group(1)] = Repo(name=m.group(1), repository_id=m.group(2),
+                                     local_path=path.group(1) if path else "")
     if not repos:
         raise ConfigError(f"{doc} 里解析不到仓库表。")
     return repos

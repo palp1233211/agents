@@ -47,6 +47,7 @@ last_event: 2026-12-04T10:41:00+08:00
 
 ### 评论 1（comment_biz_id: xxxx）
 - 作者：张三
+  <!-- 作者是 MR 创建者本人时，这行会写成"张三（MR 创建者本人）"；老的登记文件没有 creator_id，不会标注 -->
 - 位置：app/Modules/Foo/Bll/Bar.php 第 120 行（全局评论则写"全局"）
 - 状态：未解决
 

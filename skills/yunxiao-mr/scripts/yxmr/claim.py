@@ -35,6 +35,16 @@ def claim(base: Path, repo: str, mr: int, session_id: str = "", workdir: str = "
     return data
 
 
+def same_repo_claims(base: Path, repo: str, mr: int) -> list:
+    """同仓库其它 MR 的认领。它们共用同一个项目目录，不能同时改。"""
+    found = []
+    for f in sorted((base / "claimed").glob(f"{repo}-*.json")):
+        data = read_json(f, {}) or {}
+        if data.get("repo") == repo and data.get("mr") != mr:
+            found.append(data)
+    return found
+
+
 def _load(base: Path, repo: str, mr: int, token: str) -> Dict[str, Any]:
     cur = read_json(claim_path(base, repo, mr))
     if not cur:

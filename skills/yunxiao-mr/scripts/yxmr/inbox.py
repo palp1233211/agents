@@ -8,6 +8,13 @@ from .model import Comment
 from .store import key, month_dir, now_iso, write_text_atomic
 
 
+SELF_TAG = "（MR 创建者本人）"
+
+
+def is_creator(c: Comment, entry: Dict[str, Any]) -> bool:
+    return bool(c.author_id) and c.author_id == str(entry.get("creator_id") or "")
+
+
 def inbox_path(base: Path, repo: str, mr: int) -> Path:
     return base / "inbox" / f"{key(repo, mr)}.md"
 
@@ -38,7 +45,7 @@ def render(entry: Dict[str, Any], conflict: str, behind: Any, head: str, kinds: 
         for i, c in enumerate(comments, 1):
             lines += [
                 f"### 评论 {i}（comment_biz_id: {c.id}）",
-                f"- 作者：{c.author}",
+                f"- 作者：{c.author}{SELF_TAG if is_creator(c, entry) else ''}",
                 f"- 位置：{c.location}",
                 f"- 回复数：{c.reply_count}",
                 "- 状态：未解决",

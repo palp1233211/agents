@@ -74,14 +74,17 @@ def cmd_status(args) -> None:
 
 def cmd_comments(args) -> None:
     repo = resolve_repo(args.repo)
-    comments = mrops.list_comments(make_client(), repo.repository_id, args.mr, open_only=not args.all)
+    client = make_client()
+    comments = mrops.list_comments(client, repo.repository_id, args.mr, open_only=not args.all)
+    creator = str((mrops.get_detail(client, repo.repository_id, args.mr).get("author") or {}).get("userId") or "")
     if args.json:
         print(json.dumps([c.__dict__ for c in comments], ensure_ascii=False, indent=2))
         return
     if not comments:
         print("没有未解决评论" if not args.all else "没有评论")
     for c in comments:
-        print(f"[{c.id}] {c.author} · {c.location} · 回复 {c.reply_count} · {'未解决' if is_open(c) else '已解决'}")
+        who = f"{c.author}{'（MR 创建者本人）' if creator and c.author_id == creator else ''}"
+        print(f"[{c.id}] {who} · {c.location} · 回复 {c.reply_count} · {'未解决' if is_open(c) else '已解决'}")
         print(f"```text\n{c.content}\n```")
 
 
@@ -237,6 +240,9 @@ def cmd_claim(args) -> None:
         raise CommandError(str(err)) from None
     print(f"已认领 {repo}!{args.mr}，认领码 {data['claim_token']}（请在对话里说出认领码）")
     print(f"工作目录：{data['workdir']}（直接在这里改，先用 workdir 命令核对当前分支）")
+    for other in claimops.same_repo_claims(base, repo, args.mr):
+        print(f"警告：同仓库的 {repo}!{other['mr']} 也在被认领（阶段 {other.get('stage')}，认领码 {other.get('claim_token')}）。"
+              f"两个 MR 共用 {data['workdir']}，不能同时改：先处理完一个并确认分支，再动另一个。")
 
 
 def cmd_claim_update(args) -> None:

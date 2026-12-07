@@ -26,6 +26,8 @@
 | report | 552872 | `flashexpress/ard/be/report` | `~/sites/report` | 客户端 API 系统 |
 | hbi | 1599404 | `flashexpress/ard/be/hbi` | `~/sites/hbi` | HBI 分析系统 |
 
+「本地目录」列**被脚本读取**，是 `workdir`、`verify-env`、认领文件里工作目录的唯一来源（必须写成反引号包起来、以 `~/` 或 `/` 开头的路径；留空则默认 `~/sites/{项目名}`）。改了这列，脚本行为随之改变。
+
 「云效全路径」取自各仓库本地 `git remote get-url origin`（形如 `git@codeup.aliyun.com:flashexpress/ard/be/{项目}.git`），已逐个核对。
 
 ## hbi 的 repositoryId

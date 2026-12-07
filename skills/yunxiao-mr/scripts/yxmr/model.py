@@ -26,6 +26,7 @@ class Comment:
     comment_time: str
     patchset_id: str
     is_root: bool
+    author_id: str = ""      # 云效 userId，用来识别"MR 创建者本人"的评论
 
 
 def parse_comment(d: Dict[str, Any]) -> Comment:
@@ -52,6 +53,7 @@ def parse_comment(d: Dict[str, Any]) -> Comment:
         comment_time=d.get("comment_time") or "",
         patchset_id=(d.get("related_patchset") or {}).get("patchSetBizId") or "",
         is_root=not d.get("parent_comment_biz_id"),
+        author_id=str(author.get("userId") or ""),
     )
 
 

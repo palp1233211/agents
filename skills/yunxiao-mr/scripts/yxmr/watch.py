@@ -44,6 +44,9 @@ def register(base: Path, repo: str, repository_id: str, detail: Dict[str, Any], 
         # detailUrl 才是 MR 页面；webUrl 是仓库首页
         "url": detail.get("detailUrl", ""), "origin": origin, "registered_at": now_iso(),
     }
+    creator = (detail.get("author") or {}).get("userId")
+    if creator:
+        entry["creator_id"] = str(creator)  # 评论作者等于它 = MR 创建者自己写的，标注出来让用户判断
     if session_id:
         entry["session_id"] = session_id  # 创建/登记它的会话，用于直接叫醒或转交
     write_json_atomic(watch_path(base, repo, entry["mr"]), entry)
