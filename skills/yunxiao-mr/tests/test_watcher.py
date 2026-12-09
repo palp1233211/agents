@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 
 from tests.fakes import FakeServer, RID, entry, make_client
-from yxmr import claim, inbox, watch, watcher
-from yxmr.store import ensure_dirs
+from yxmr import claim, handled, inbox, poll, watch, watcher
+from yxmr.store import ensure_dirs, read_json
 
 
 class WatcherTest(unittest.TestCase):
@@ -57,11 +57,57 @@ class WatcherTest(unittest.TestCase):
         self.run_loops(3, lambda i: self.server.add_comment("又一条") if i == 1 else None)
         self.assertEqual(len(self.events), 2)
 
-    def test_restart_with_pending_inbox_notifies_once(self):
+    def test_restart_does_not_repeat_already_notified_item(self):
         self.server.add_comment()
-        self.run_loops(1)               # 第一次：notified
+        self.run_loops(1)               # 第一次：叫醒会话
         self.events.clear()
-        self.run_loops(2)               # 重新盯梢：收件箱里还有未处理项，提醒一次
+        self.run_loops(2)               # 续期重启：同一事项已叫醒过，不重复
+        self.assertEqual(self.events, [])
+
+    def poll_first(self):
+        """模拟后台定时任务先发现、写了收件箱（会话还没被叫醒）。"""
+        poll.tick(self.client, self.base, stop_if_empty=lambda b: None)
+        self.assertTrue(inbox.inbox_path(self.base, "demo", 7).exists())
+
+    def test_notifies_when_background_poll_wrote_inbox_first(self):
+        self.server.add_comment()
+        self.poll_first()
+        self.run_loops(3)               # 没人认领：会话盯梢要叫醒一次，之后不重复
+        self.assertEqual(len(self.events), 1)
+        self.assertIn("comment", self.events[0])
+
+    def test_background_poll_between_loops_is_not_missed(self):
+        def hook(i):
+            if i == 1:
+                self.server.add_comment()
+                self.poll_first()       # 两轮之间后台先写了收件箱
+        self.run_loops(4, hook)
+        self.assertEqual(len(self.events), 1)
+
+    def test_silent_when_user_already_claimed_background_item(self):
+        self.server.add_comment()
+        self.poll_first()
+        claim.claim(self.base, "demo", 7, "local_other")   # 用户已执行 /yunxiao-mr 认领
+        self.run_loops(2)
+        self.assertEqual(self.events, [])
+
+    def test_silent_after_user_handled_background_item(self):
+        self.server.add_comment()
+        self.poll_first()
+        token = claim.claim(self.base, "demo", 7, "local_other")["claim_token"]
+        handled.mark_handled(self.client, self.base, read_json(watch.watch_path(self.base, "demo", 7)), None)
+        claim.release(self.base, "demo", 7, token, "")
+        self.run_loops(2)
+        self.assertEqual(self.events, [])
+
+    def test_same_item_returning_after_quiet_is_notified_again(self):
+        self.server.add_comment()
+        self.run_loops(1)
+        self.server.comments[0]["resolved"] = True
+        self.run_loops(1)               # 评论解决：无待处理
+        self.server.comments[0]["resolved"] = False
+        self.events.clear()
+        self.run_loops(1)               # 同一条评论被重新打开：指纹相同也要再叫醒
         self.assertEqual(len(self.events), 1)
 
     def test_silent_while_claimed(self):

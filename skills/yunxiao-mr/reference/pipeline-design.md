@@ -29,7 +29,7 @@ MR 合并/关闭 → 清理登记（watch-and-create.md）
 |---|---|---|
 | 谁启动 | 创建 MR 的会话用 Monitor 工具启动 | launchd，经用户同意安装 |
 | 间隔 | 默认 60 秒，单个 MR | 默认 300 秒，所有登记的 MR |
-| 发现后 | 事件行叫醒**创建它的会话**，带着上下文直接认领、出方案 | 只写收件箱，要用户输入 `/yunxiao-mr` |
+| 发现后 | 事件行叫醒**创建它的会话**，带着上下文直接认领、出方案。收件箱有事项且没人认领、还没为它叫醒过就叫醒，**不管收件箱是谁写的** | 只写收件箱，**不通知任何人**，要用户输入 `/yunxiao-mr`（或被会话盯梢叫醒） |
 | 存活条件 | 会话和应用开着；Monitor 最长 30 分钟需续期 | 机器开着（重启后自动恢复） |
 | 共同点 | 同一个 `check_one`：写同一个收件箱和 state、用同一把锁、认领期间只更新观察值；事件行不含评论正文 | 同左 |
 
@@ -112,12 +112,13 @@ plist 要点：`Label` 为 `com.yunxiao-mr.poll`；`ProgramArguments` 用 `poll.
 | **处理完释放认领后，又被当成新问题**：回复了但未解决的评论、用户选"不改"的评论仍是"未解决"；处理前的旧基线被拿来比较 | 释放认领前必须调 `mark_handled`：把本次处理过的评论 ID 写入 `handled_comments`，并把当前指纹写成新基线。后台数待处理评论时排除这些 ID |
 | 对方在已处理的评论下追加了新回复或改了内容 | 比较 `last_edit_time` 与回复数，变了就移出 `handled_comments`，作为新的待处理 |
 
-`state/{repo}-{mr}.json` 字段：
+`state/{repo}-{mr}.json` 字段（`last_notified_at` 是"写进收件箱的时间"，不代表通知到了人；`session_notified_fingerprint` 是会话盯梢已叫醒过的指纹，无待处理时清空）：
 
 ```json
 {
   "last_fingerprint": "…",
   "last_notified_at": "2026-12-08T10:41:00+08:00",
+  "session_notified_fingerprint": "…",
   "handled_comments": [{"id": "xxxx", "reply_count": 1, "last_edit_time": "…"}],
   "observed": {"conflict": "NO_CONFLICT", "head_commit": "3f2a9c1"},
   "consecutive_failures": 0

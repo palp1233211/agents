@@ -55,7 +55,7 @@ def check_one(client: Client, base: Path, entry: Dict[str, Any]) -> CheckResult:
 
     if not a.actionable:
         inbox.delete(base, repo, mr)
-        write_json_atomic(sp, next_state(state, a, last_fingerprint=""))
+        write_json_atomic(sp, next_state(state, a, last_fingerprint="", session_notified_fingerprint=""))
         return CheckResult("quiet", f"{repo}!{mr} 无待处理项", status=a.status)
 
     if a.fingerprint == state.get("last_fingerprint"):
